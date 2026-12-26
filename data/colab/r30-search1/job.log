@@ -1,0 +1,24 @@
+[env] mode=full max_vram_frac=0.9 {"python": "3.13.18", "platform": "Linux-6.6.159+-x86_64-with-glibc2.39", "cpu_count": 2, "torch_version": "2.14.1+cu130", "cuda_available": true, "numpy_version": "2.4.6", "scipy_version": "1.16.3", "gpu_name": "Tesla T4", "gpu_vram_gb": 14.56, "ram_gb": 12.67}
+[walsh] d=4 psi=[0,6] obs=[-1,7] m=7 backend=torch:cuda
+[walsh] done d=4 m=7 status=feasible rank=108/129 nullity=19 sec=50.32
+[walsh] d=5 psi=[0,8] obs=[-1,9] m=9 backend=torch:cuda
+[walsh] done d=5 m=9 status=feasible rank=456/561 nullity=55 sec=65.385
+[walsh] d=6 psi=[0,10] obs=[-1,11] m=11 backend=torch:cuda
+[walsh] done d=6 m=11 status=feasible rank=1874/2379 nullity=173 sec=239.865
+[walsh] d=6 psi=[-1,9] obs=[-2,10] m=11 backend=torch:cuda
+[walsh] done d=6 m=11 status=feasible rank=1874/2379 nullity=173 sec=238.409
+[walsh] d=6 psi=[0,11] obs=[-1,12] m=12 backend=torch:cuda
+[walsh] done d=6 m=12 status=feasible rank=2879/3472 nullity=1216 sec=472.027
+[walsh] d=6 psi=[-1,10] obs=[-2,11] m=12 backend=torch:cuda
+[walsh] done d=6 m=12 status=feasible rank=2879/3472 nullity=1216 sec=471.565
+[walsh] d=7 psi=[0,12] obs=[-1,13] m=13 backend=torch:cuda
+[walsh] done d=7 m=13 status=feasible rank=7577/9948 nullity=614 sec=139.088
+[walsh] d=7 psi=[-1,11] obs=[-2,12] m=13 backend=torch:cuda
+[walsh] done d=7 m=13 status=feasible rank=7577/9948 nullity=614 sec=139.194
+[walsh] time budget guard hit, skipping d=7 s0=0 m=14
+[strip] W=4 raw=26 min=17 rho=2.392017 cert=12106/5061 (1.258228 bits/step) bad=0 sec=0.003
+[strip] W=5 raw=100 min=67 rho=2.346617 cert=22199/9460 (1.230583 bits/step) bad=0 sec=0.005
+[strip] W=6 raw=598 min=373 rho=2.307922 cert=13109/5680 (1.206595 bits/step) bad=0 sec=0.019
+[strip] W=7 raw=4594 min=2555 rho=2.276921 cert=148/65 (1.187086 bits/step) bad=0 sec=0.066
+[strip] W=8 raw=65798 min=32615 rho=2.255492 cert=5235/2321 (1.173443 bits/step) bad=0 sec=1.061
+[done] total_sec=1825.11

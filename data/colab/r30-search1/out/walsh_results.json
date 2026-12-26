@@ -1,0 +1,346 @@
+[
+  {
+    "order_d": 4,
+    "s0": 0,
+    "m": 7,
+    "window": [
+      -1,
+      7
+    ],
+    "window_width": 9,
+    "n_vars": 127,
+    "backend": "torch:cuda",
+    "n_rows": 129,
+    "rank_p1": 108,
+    "rank_p2": 108,
+    "nullity": 19,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.48,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 2.9410209381349664e-15,
+      "psi_minnorm_l2_over_S": 5.753890388628627,
+      "psi_minnorm_linf_over_S": 18.167112506576984,
+      "psi_minnorm_osc_over_S": 22.23401707594382,
+      "opt_l2_over_S": 5.622827863931058,
+      "opt_l2_linf_over_S": 17.38795374808103,
+      "opt_l2_osc_over_S": 22.26908642257615,
+      "irls_l2_over_S": 5.694458023610973,
+      "irls_linf_over_S": 16.258745440547443,
+      "irls_osc_over_S": 22.046304347749327
+    },
+    "milp_info": {
+      "status": "status_1",
+      "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+      "sec": 45.064
+    },
+    "int_cert_source": "crt",
+    "int_cert": {
+      "verified_all_low_zero": true,
+      "low_nonzero_count": 0,
+      "S_int": 138432,
+      "osc_int": 3060370,
+      "min_psi_int": -1530185,
+      "max_psi_int": 1530185,
+      "l2_over_S": 5.863250932445645,
+      "linf_over_S": 16.509036927877947,
+      "osc_over_S": 22.107388465094775,
+      "spectral_l1_over_S": 72.85124284847434
+    },
+    "psi_int_file": "walsh_d4_s0_m7_psi.json",
+    "elapsed_sec": 50.32
+  },
+  {
+    "order_d": 5,
+    "s0": 0,
+    "m": 9,
+    "window": [
+      -1,
+      9
+    ],
+    "window_width": 11,
+    "n_vars": 511,
+    "backend": "torch:cuda",
+    "n_rows": 561,
+    "rank_p1": 456,
+    "rank_p2": 456,
+    "nullity": 55,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.005,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 6.5322735189164176e-15,
+      "psi_minnorm_l2_over_S": 9.94279055174884,
+      "psi_minnorm_linf_over_S": 37.20928418059185,
+      "psi_minnorm_osc_over_S": 46.73171266311262,
+      "opt_l2_over_S": 9.783574481824703,
+      "opt_l2_linf_over_S": 36.10064872042483,
+      "opt_l2_osc_over_S": 47.239550757052456,
+      "irls_l2_over_S": 9.895556572362427,
+      "irls_linf_over_S": 33.01501690798034,
+      "irls_osc_over_S": 44.66198387119327
+    },
+    "milp_info": {
+      "status": "status_1",
+      "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+      "sec": 46.859
+    },
+    "int_cert_source": "crt",
+    "int_cert": {
+      "verified_all_low_zero": true,
+      "low_nonzero_count": 0,
+      "S_int": 12709586614198912524,
+      "osc_int": 36007923365756405741974,
+      "min_psi_int": -18003961682878202870987,
+      "max_psi_int": 18003961682878202870987,
+      "l2_over_S": 497.8752361189238,
+      "linf_over_S": 1840.9751812885845,
+      "osc_over_S": 2833.1309631683084,
+      "spectral_l1_over_S": 10160.244454385876
+    },
+    "psi_int_file": "walsh_d5_s0_m9_psi.json",
+    "elapsed_sec": 65.385
+  },
+  {
+    "order_d": 6,
+    "s0": 0,
+    "m": 11,
+    "window": [
+      -1,
+      11
+    ],
+    "window_width": 13,
+    "n_vars": 2047,
+    "backend": "torch:cuda",
+    "n_rows": 2379,
+    "rank_p1": 1874,
+    "rank_p2": 1874,
+    "nullity": 173,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.013,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 1.4887118659265004e-14,
+      "psi_minnorm_l2_over_S": 16.895507184711082,
+      "psi_minnorm_linf_over_S": 66.7347831745857,
+      "psi_minnorm_osc_over_S": 92.38594241786015,
+      "opt_l2_over_S": 16.65287817997551,
+      "opt_l2_linf_over_S": 66.874643239742,
+      "opt_l2_osc_over_S": 94.82061763404454,
+      "irls_l2_over_S": 16.89797835734004,
+      "irls_linf_over_S": 57.977151361177675,
+      "irls_osc_over_S": 85.32030836845297
+    },
+    "milp_info": {
+      "status": "status_1",
+      "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+      "sec": 47.829
+    },
+    "int_cert_source": "crt",
+    "int_cert": {
+      "verified_all_low_zero": true,
+      "low_nonzero_count": 0,
+      "S_int": 252371756453770423996268332276186352589689266465258530431245661461595272636280000045213574199606586474496,
+      "osc_int": 258611715396620939386638034158595877671263517435133276642552086550790104017606695147643006241061668726704213058,
+      "min_psi_int": -129305857698310469693319017079297938835631758717566638321276043275395052008803347573821503120530834363352106529,
+      "max_psi_int": 129305857698310469693319017079297938835631758717566638321276043275395052008803347573821503120530834363352106529,
+      "l2_over_S": 111790.83063080371,
+      "linf_over_S": 539870.7184388172,
+      "osc_over_S": 1024725.2665295515,
+      "spectral_l1_over_S": 3361631.4188837856
+    },
+    "psi_int_file": "walsh_d6_s0_m11_psi.json",
+    "elapsed_sec": 239.865
+  },
+  {
+    "order_d": 6,
+    "s0": -1,
+    "m": 11,
+    "window": [
+      -2,
+      10
+    ],
+    "window_width": 13,
+    "n_vars": 2047,
+    "backend": "torch:cuda",
+    "n_rows": 2379,
+    "rank_p1": 1874,
+    "rank_p2": 1874,
+    "nullity": 173,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.016,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 2.4472941662144556e-14,
+      "psi_minnorm_l2_over_S": 28.387189767081455,
+      "psi_minnorm_linf_over_S": 107.58739463890268,
+      "psi_minnorm_osc_over_S": 144.37087509060316,
+      "opt_l2_over_S": 27.982229536797142,
+      "opt_l2_linf_over_S": 113.0741016352622,
+      "opt_l2_osc_over_S": 143.39273455828902,
+      "irls_l2_over_S": 28.335195909139152,
+      "irls_linf_over_S": 102.23188906453106,
+      "irls_osc_over_S": 135.84160646715736
+    },
+    "milp_info": {
+      "status": "status_1",
+      "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+      "sec": 45.667
+    },
+    "int_cert_source": "crt",
+    "int_cert": {
+      "verified_all_low_zero": true,
+      "low_nonzero_count": 0,
+      "S_int": 126185878226885211998134166138093176294844633232629265215622830730797636318140000022606787099803293237248,
+      "osc_int": 290962886574951893172954013132247228237976746305237031293918986741756008101062663924890522115736640002575840434,
+      "min_psi_int": -145481443287475946586477006566123614118988373152618515646959493370878004050531331962445261057868320001287920217,
+      "max_psi_int": 145481443287475946586477006566123614118988373152618515646959493370878004050531331962445261057868320001287920217,
+      "l2_over_S": 258401.6760258041,
+      "linf_over_S": 1214158.748184539,
+      "osc_over_S": 2305827.6461950336,
+      "spectral_l1_over_S": 7277246.305779969
+    },
+    "psi_int_file": "walsh_d6_s-1_m11_psi.json",
+    "elapsed_sec": 238.409
+  },
+  {
+    "order_d": 6,
+    "s0": 0,
+    "m": 12,
+    "window": [
+      -1,
+      12
+    ],
+    "window_width": 14,
+    "n_vars": 4095,
+    "backend": "torch:cuda",
+    "n_rows": 3472,
+    "rank_p1": 2879,
+    "rank_p2": 2879,
+    "nullity": 1216,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.035,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 8.254672761066763e-15,
+      "psi_minnorm_l2_over_S": 4.770998729074016,
+      "psi_minnorm_linf_over_S": 21.69875103759253,
+      "psi_minnorm_osc_over_S": 26.151544885602053
+    },
+    "int_cert_source": "crt",
+    "int_cert": {
+      "verified_all_low_zero": true,
+      "low_nonzero_count": 0,
+      "S_int": 1816532606121575524627895631515064729600000,
+      "osc_int": 174942010123980687487819985948084894981131152699436430560,
+      "min_psi_int": -87471005061990343743909992974042447490565576349718215280,
+      "max_psi_int": 87471005061990343743909992974042447490565576349718215280,
+      "l2_over_S": 7668713878633.144,
+      "linf_over_S": 48762268606624.9,
+      "osc_over_S": 96305461038485.92,
+      "spectral_l1_over_S": 311338717453000.8
+    },
+    "psi_int_file": "walsh_d6_s0_m12_psi.json",
+    "elapsed_sec": 472.027
+  },
+  {
+    "order_d": 6,
+    "s0": -1,
+    "m": 12,
+    "window": [
+      -2,
+      11
+    ],
+    "window_width": 14,
+    "n_vars": 4095,
+    "backend": "torch:cuda",
+    "n_rows": 3472,
+    "rank_p1": 2879,
+    "rank_p2": 2879,
+    "nullity": 1216,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.032,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 8.509462554848344e-15,
+      "psi_minnorm_l2_over_S": 5.899193775074713,
+      "psi_minnorm_linf_over_S": 32.121602659947186,
+      "psi_minnorm_osc_over_S": 36.01490887124628
+    },
+    "int_cert_source": "crt",
+    "int_cert": {
+      "verified_all_low_zero": true,
+      "low_nonzero_count": 0,
+      "S_int": 580825773340231982295090529661091840000,
+      "osc_int": 417288542216117987844204114327715090889943312262240,
+      "min_psi_int": -208644271108058993922102057163857545444971656131120,
+      "max_psi_int": 208644271108058993922102057163857545444971656131120,
+      "l2_over_S": 55903568839.05669,
+      "linf_over_S": 366534699841.0939,
+      "osc_over_S": 718440126746.3757,
+      "spectral_l1_over_S": 2367716862394.7505
+    },
+    "psi_int_file": "walsh_d6_s-1_m12_psi.json",
+    "elapsed_sec": 471.565
+  },
+  {
+    "order_d": 7,
+    "s0": 0,
+    "m": 13,
+    "window": [
+      -1,
+      13
+    ],
+    "window_width": 15,
+    "n_vars": 8191,
+    "backend": "torch:cuda",
+    "n_rows": 9948,
+    "rank_p1": 7577,
+    "rank_p2": 7577,
+    "nullity": 614,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.145,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 6.306668786998225e-14,
+      "psi_minnorm_l2_over_S": 27.65036442974352,
+      "psi_minnorm_linf_over_S": 140.62085234968646,
+      "psi_minnorm_osc_over_S": 204.72125836551942
+    },
+    "elapsed_sec": 139.088
+  },
+  {
+    "order_d": 7,
+    "s0": -1,
+    "m": 13,
+    "window": [
+      -2,
+      12
+    ],
+    "window_width": 15,
+    "n_vars": 8191,
+    "backend": "torch:cuda",
+    "n_rows": 9948,
+    "rank_p1": 7577,
+    "rank_p2": 7577,
+    "nullity": 614,
+    "infeasible_p1": false,
+    "infeasible_p2": false,
+    "assembly_sec": 0.153,
+    "status": "feasible",
+    "float_opt": {
+      "lstsq_rel_residual": 8.992692006799575e-14,
+      "psi_minnorm_l2_over_S": 39.182945273391475,
+      "psi_minnorm_linf_over_S": 177.79408684060328,
+      "psi_minnorm_osc_over_S": 273.41785819439457
+    },
+    "elapsed_sec": 139.194
+  }
+]

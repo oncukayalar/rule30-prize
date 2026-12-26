@@ -1,0 +1,43 @@
+# Local toolchains, binaries, caches, and temp directories
+/.elan/
+/WolframEngine/
+/.wolfram-home/
+/.downloads/
+/.tmp/
+/bin/
+
+# Upstream kit clone and isolated PR worktrees (8 PRs live on GitHub)
+/Rule30PrizeKit/
+/kit_pr_worktree/
+/wt_*/
+
+# Local scratch explorations and early drafts
+/explorations/
+/catalog_pr/
+
+# Third-party Wolfram portal downloads and reference snapshots
+/scripts/MarkdownToNotebook.wl
+/docs/HowToStart.md
+/docs/skill.md
+/docs/environment.json
+/docs/submissions.json
+/docs/submissions_latest.json
+/docs/submissions_now.json
+
+# Local activation and MCP setup scripts
+/scripts/activate_wolfram.sh
+/scripts/setup_post_activate.wl
+
+# Compiled binary Wolfram notebooks (reproducible from essay.md)
+/submission/essay.nb
+/submission_walsh/essay.nb
+/submission_cubic/essay.nb
+
+# Python / C++ build and intermediate artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.in
+*.out
+*.so

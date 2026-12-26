@@ -1,0 +1,67 @@
+# Rule 30 Prize — Lean 4 Formalizations, Witness Synthesizers, and Research Notes
+
+Companion repository for 8 pull requests to [WolframInstitute/Rule30PrizeKit](https://github.com/WolframInstitute/Rule30PrizeKit) (5 merged, 3 open) and 3 verified submissions to the [Wolfram Rule 30 Prizes](https://rule30prize.org/) portal, contributed by Oncu Kayalar with Antigravity.
+
+**All three $10,000 Rule 30 Prize problems (`Problem1`, `Problem2`, and `Problem3`) remain open.** Everything here consists of machine-checked partial results (Core Lean 4.35.0, no `sorry`, no `native_decide`, standard axioms `propext`, `Classical.choice`, and `Quot.sound`), exact certificate generators, and frontier research notes.
+
+## Pull Requests to `WolframInstitute/Rule30PrizeKit`
+
+| PR | Status | Portal Entry | Lean Modules (`lean_contributions/`) | Summary |
+| :--- | :--- | :--- | :--- | :--- |
+| [#807](https://github.com/WolframInstitute/Rule30PrizeKit/pull/807) | Merged | [R30-20261224-ac53ad](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261224-ac53ad) | `Rule30ApexModels.lean` | NFA, UFA, parity-NFA, communication-tree, and two-way crossing lower bounds for the Rule 30 light-cone apex; `apex_flip_last_iff`, white-suffix rank cap, and `even_zero_cleared_bounds`. |
+| [#818](https://github.com/WolframInstitute/Rule30PrizeKit/pull/818) | Merged | Kit only | `Rule30NonShadowing.lean` | Proves Rule 30 lacks both one-sided and two-sided shadowing (including metric and finite-horizon forms) and derives unbounded NFA state counts for column traces. |
+| [#819](https://github.com/WolframInstitute/Rule30PrizeKit/pull/819) | Merged | [R30-20261225-ee0050](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261225-ee0050) | `Rule30OneStepWalshBarriers.lean`, `Rule30Certificates/OneStepWalsh.lean` | One-step Walsh coboundary framework: 9-site order-4 (scale 1, bound 24) and 11-site order-5 (scale 2, bound 106) certificates, single-layer impossibility, gap-3 degree raising, and density barriers. |
+| [#820](https://github.com/WolframInstitute/Rule30PrizeKit/pull/820) | Merged | [R30-20261225-9aba46](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261225-9aba46) | `Rule30CubicFactors.lean` | Reversible local-factor closure, Patt's infinite cubic non-iterate family (refuting left-closing-implies-permutive at degree 3), left-permutive cubic classification, and exclusion of even degrees >= 4. |
+| [#822](https://github.com/WolframInstitute/Rule30PrizeKit/pull/822) | Open | Kit only | `Rule30ApexObstructions.lean` | Structural obstructions for `InG0` apex clearing: exact `2^N` bijection with even input bits, `(4^r + 2) / 3` cut rank cap, and anti-diagonal transducer characterization. |
+| [#829](https://github.com/WolframInstitute/Rule30PrizeKit/pull/829) | Merged | Kit only | `Rule30TwoColumnEntropyEight.lean`, `Rule30Certificates/TwoColumnEntropyEight.lean` | Minimized 32,615-state width-8 eastern-strip cover automaton and integer super-eigenvector proving `twoColCount a n <= 43 * (5235 / 2321)^n` (below `20 / 17` bits per step). |
+| [#830](https://github.com/WolframInstitute/Rule30PrizeKit/pull/830) | Open | Kit only | `Rule30LeftRichnessEight.lean`, `Rule30Certificates/LeftRichnessEight.lean` | Refined 7,736-state width-8 strip cover and 12-step `48 / 5` super-eigenvector lowering the periodic left-word ceiling below `3 / 11` bits per cell and the hearing pair threshold to `3 / 22`. |
+| [#832](https://github.com/WolframInstitute/Rule30PrizeKit/pull/832) | Open | Kit only | `Rule30OrderSixWalsh.lean`, `Rule30Certificates/OrderSixWalsh.lean` | Completes the one-step Walsh staircase through order 6 (unit scale on 13 sites, bound 287,320, bit-packed SIMD FWHT), proves sharp minimum width `2d - 1` for orders 2–6 via Farkas-Parseval duals, and establishes all-order `PairGap3` syzygies and gauge invariance. |
+
+## Directory Layout
+
+- `lean_contributions/` — Snapshot of all 12 original Lean 4.35.0 modules and certificates mirroring `WolframInstitute/Rule30PrizeKit/lean/`.
+- `scripts/` — Witness synthesis, automaton minimization, essay builders, and Lean certificate generators:
+  - `colab_witness_search.py` — GPU/CPU Walsh nullspace and eastern-strip subset DFA search (`W = 4..8`).
+  - `gen_twocol_w8_lean.py` — Emits `Rule30Certificates/TwoColumnEntropyEight.lean`.
+  - `gen_left_richness_w8_lean.py` — Emits `Rule30Certificates/LeftRichnessEight.lean`.
+  - `gen_order_six_walsh_lean.py` — Exact 520+-bit Babai + IRLS + 1-opt generator emitting `Rule30Certificates/OrderSixWalsh.lean`.
+  - `build_avenue1_certificates.py`, `explore_avenue1_walsh_coboundary.py`, `gate_avenue2_feasibility.py`, `explore_g0_clearing.py`, `survey_frontiers.py`, and essay builders.
+- `scripts/order6_solvers/` — Self-contained C++ (`-O3`) and Python solvers used to discover and LLL-reduce the order-6 primal and dual Walsh witnesses (`order6_walsh_helper.cpp`, `lll_int128.cpp`, `lll_bigint.cpp`, `probe_order6_walsh.py`, `reduce_d6_fast.py`, `run_synth_primal.py`, `synth_duals.py`).
+- `data/` — Verified JSON certificates and probe outputs:
+  - `data/order_six_walsh/` — Exact integer witnesses `psi_d2.json`, `psi_d3.json`, `psi_d6.json`, and `dual_d2.json` through `dual_d6.json`.
+  - `data/colab/r30-search1/` — Tesla T4 search logs, `strip_W4..W8_cert.json`, and Walsh rank/feasibility outputs through order 7.
+  - `data/local_explorations/` — Local doubles-separation and reduced Walsh probes.
+- `submission/`, `submission_walsh/`, `submission_cubic/` — Abstracts, Markdown essays, and backup Lean files for the three Wolfram Prize portal submissions (compiled `.nb` notebooks are omitted from git; regenerate them via the official `MarkdownToNotebook.wl` tool from the portal).
+- `docs/` — Deep-research roadmap (`deep_research_avenues.md`), Avenue 1/2 analyses, and Round 1–5 synthesis reports.
+
+## Reproducing the Lean Verification
+
+Clone `WolframInstitute/Rule30PrizeKit` and follow its `setup.sh` to install Lean 4.35.0 and prebuilt Mathlib, then copy the modules into `Rule30PrizeKit/lean/`:
+
+```sh
+git clone https://github.com/WolframInstitute/Rule30PrizeKit
+sh Rule30PrizeKit/setup.sh
+cp -r lean_contributions/Ruliology Rule30PrizeKit/lean/
+cd Rule30PrizeKit/lean
+lake build Ruliology.CellularAutomata.Rule30Certificates.OrderSixWalsh
+lake build Ruliology.CellularAutomata.Rule30OrderSixWalsh
+lake env lean --run ../Check.lean Ruliology.CellularAutomata.Rule30OrderSixWalsh --claim partial \
+  --headline Ruliology.CellularAutomata.Rule30OrderSixWalsh.thirteen_site_order_six_low_walsh_zero \
+  --headline Ruliology.CellularAutomata.Rule30OrderSixWalsh.no_order_six_coboundary_width_le_ten \
+  --headline Ruliology.CellularAutomata.Rule30OrderSixWalsh.pairGap3_coboundary_gauge_invariance
+```
+
+When compiling large certificate modules (`TwoColumnEntropyEight`, `LeftRichnessEight`, `OrderSixWalsh`), build one module at a time; peak RSS stays under 4.5 GB per module.
+
+## Regenerating Certificates
+
+To regenerate `OrderSixWalsh.lean` from the verified JSON witnesses in `data/order_six_walsh/`:
+
+```sh
+g++ -O3 scripts/order6_solvers/order6_walsh_helper.cpp -o /tmp/order6_walsh_helper
+g++ -O3 scripts/order6_solvers/lll_int128.cpp -lm -o /tmp/lll_int128
+python3 scripts/gen_twocol_w8_lean.py
+python3 scripts/gen_left_richness_w8_lean.py
+```
+
+(`gen_order_six_walsh_lean.py` expects the intermediate LLL basis files generated by `scripts/order6_solvers/probe_order6_walsh.py` and `reduce_d6_fast.py` when run with `ORDER6_SCRATCH` pointing to a working directory.)

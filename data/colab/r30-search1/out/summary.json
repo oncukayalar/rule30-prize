@@ -1,0 +1,201 @@
+{
+  "mode": "full",
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu_count": 2,
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "numpy_version": "2.4.6",
+    "scipy_version": "1.16.3",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gb": 14.56,
+    "ram_gb": 12.67
+  },
+  "total_sec": 1825.11,
+  "walsh_count": 8,
+  "walsh_overview": [
+    {
+      "d": 4,
+      "window": [
+        -1,
+        7
+      ],
+      "status": "feasible",
+      "rank": 108,
+      "n_rows": 129,
+      "nullity": 19,
+      "int_osc_over_S": 22.107388465094775,
+      "opt_l2_over_S": 5.622827863931058,
+      "verified_infeasible": null,
+      "sec": 50.32
+    },
+    {
+      "d": 5,
+      "window": [
+        -1,
+        9
+      ],
+      "status": "feasible",
+      "rank": 456,
+      "n_rows": 561,
+      "nullity": 55,
+      "int_osc_over_S": 2833.1309631683084,
+      "opt_l2_over_S": 9.783574481824703,
+      "verified_infeasible": null,
+      "sec": 65.385
+    },
+    {
+      "d": 6,
+      "window": [
+        -1,
+        11
+      ],
+      "status": "feasible",
+      "rank": 1874,
+      "n_rows": 2379,
+      "nullity": 173,
+      "int_osc_over_S": 1024725.2665295515,
+      "opt_l2_over_S": 16.65287817997551,
+      "verified_infeasible": null,
+      "sec": 239.865
+    },
+    {
+      "d": 6,
+      "window": [
+        -2,
+        10
+      ],
+      "status": "feasible",
+      "rank": 1874,
+      "n_rows": 2379,
+      "nullity": 173,
+      "int_osc_over_S": 2305827.6461950336,
+      "opt_l2_over_S": 27.982229536797142,
+      "verified_infeasible": null,
+      "sec": 238.409
+    },
+    {
+      "d": 6,
+      "window": [
+        -1,
+        12
+      ],
+      "status": "feasible",
+      "rank": 2879,
+      "n_rows": 3472,
+      "nullity": 1216,
+      "int_osc_over_S": 96305461038485.92,
+      "opt_l2_over_S": null,
+      "verified_infeasible": null,
+      "sec": 472.027
+    },
+    {
+      "d": 6,
+      "window": [
+        -2,
+        11
+      ],
+      "status": "feasible",
+      "rank": 2879,
+      "n_rows": 3472,
+      "nullity": 1216,
+      "int_osc_over_S": 718440126746.3757,
+      "opt_l2_over_S": null,
+      "verified_infeasible": null,
+      "sec": 471.565
+    },
+    {
+      "d": 7,
+      "window": [
+        -1,
+        13
+      ],
+      "status": "feasible",
+      "rank": 7577,
+      "n_rows": 9948,
+      "nullity": 614,
+      "int_osc_over_S": null,
+      "opt_l2_over_S": null,
+      "verified_infeasible": null,
+      "sec": 139.088
+    },
+    {
+      "d": 7,
+      "window": [
+        -2,
+        12
+      ],
+      "status": "feasible",
+      "rank": 7577,
+      "n_rows": 9948,
+      "nullity": 614,
+      "int_osc_over_S": null,
+      "opt_l2_over_S": null,
+      "verified_infeasible": null,
+      "sec": 139.194
+    }
+  ],
+  "strip_overview": [
+    {
+      "W": 4,
+      "raw_states": 26,
+      "min_states": 17,
+      "capped": false,
+      "status": "certified",
+      "cert": "12106/5061",
+      "log2_bits": 1.2582278767,
+      "verified": true
+    },
+    {
+      "W": 5,
+      "raw_states": 100,
+      "min_states": 67,
+      "capped": false,
+      "status": "certified",
+      "cert": "22199/9460",
+      "log2_bits": 1.2305826002,
+      "verified": true
+    },
+    {
+      "W": 6,
+      "raw_states": 598,
+      "min_states": 373,
+      "capped": false,
+      "status": "certified",
+      "cert": "13109/5680",
+      "log2_bits": 1.2065948011,
+      "verified": true
+    },
+    {
+      "W": 7,
+      "raw_states": 4594,
+      "min_states": 2555,
+      "capped": false,
+      "status": "certified",
+      "cert": "148/65",
+      "log2_bits": 1.1870855526,
+      "verified": true
+    },
+    {
+      "W": 8,
+      "raw_states": 65798,
+      "min_states": 32615,
+      "capped": false,
+      "status": "certified",
+      "cert": "5235/2321",
+      "log2_bits": 1.1734430145,
+      "verified": true
+    },
+    {
+      "W": 9,
+      "raw_states": 350000,
+      "min_states": 350000,
+      "capped": true,
+      "status": "state_cap_reached",
+      "cert": null,
+      "log2_bits": null,
+      "verified": null
+    }
+  ]
+}

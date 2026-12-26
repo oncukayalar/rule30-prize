@@ -1,0 +1,161 @@
+-- psi4 (d=4, M=7, S=1, osc=24)
+(.node
+    (.node
+      (.node
+        (.node
+          (.node (.node (.node .leaf (-1) .leaf (-4)) (.node .leaf 2 .leaf 5)) (.node (.node .leaf 5 .leaf (-6)) (.node .leaf 5 .leaf 0)))
+          (.node (.node (.node .leaf (-2) .leaf 1) (.node .leaf (-1) .leaf (-2))) (.node (.node .leaf (-11) .leaf 4) (.node .leaf (-5) .leaf 2))))
+        (.node
+          (.node (.node (.node .leaf 0 .leaf 3) (.node .leaf (-7) .leaf 12)) (.node (.node .leaf (-2) .leaf 9) (.node .leaf (-6) .leaf (-9))))
+          (.node (.node (.node .leaf 4 .leaf (-3)) (.node .leaf (-3) .leaf (-8))) (.node (.node .leaf (-2) .leaf (-1)) (.node .leaf 8 .leaf (-3))))))
+      (.node
+        (.node
+          (.node (.node (.node .leaf 4 .leaf 6) (.node .leaf (-2) .leaf (-8))) (.node (.node .leaf (-12) .leaf (-10)) (.node .leaf (-1) .leaf 1)))
+          (.node (.node (.node .leaf (-3) .leaf (-7)) (.node .leaf (-3) .leaf 7)) (.node (.node .leaf 12 .leaf (-4)) (.node .leaf 1 .leaf (-9)))))
+        (.node
+          (.node (.node (.node .leaf (-5) .leaf (-3)) (.node .leaf (-1) .leaf (-9))) (.node (.node .leaf 3 .leaf 1) (.node .leaf (-2) .leaf 0)))
+          (.node (.node (.node .leaf (-9) .leaf 3) (.node .leaf 7 .leaf (-1))) (.node (.node .leaf (-5) .leaf 3) (.node .leaf (-8) .leaf 6))))))
+    (.node
+      (.node
+        (.node
+          (.node (.node (.node .leaf (-4) .leaf (-9)) (.node .leaf (-3) .leaf (-6))) (.node (.node .leaf 6 .leaf 1) (.node .leaf 2 .leaf 7)))
+          (.node (.node (.node .leaf 1 .leaf 6) (.node .leaf 4 .leaf (-3))) (.node (.node .leaf (-6) .leaf 3) (.node .leaf (-8) .leaf 1))))
+        (.node
+          (.node (.node (.node .leaf (-3) .leaf (-6)) (.node .leaf 12 .leaf 9)) (.node (.node .leaf (-1) .leaf (-4)) (.node .leaf (-5) .leaf (-2))))
+          (.node (.node (.node .leaf 5 .leaf (-4)) (.node .leaf (-4) .leaf (-7))) (.node (.node .leaf (-5) .leaf (-6)) (.node .leaf 9 .leaf 4)))))
+      (.node
+        (.node
+          (.node (.node (.node .leaf 5 .leaf 11) (.node .leaf (-9) .leaf (-3))) (.node (.node .leaf (-11) .leaf 3) (.node .leaf (-2) .leaf (-4))))
+          (.node (.node (.node .leaf (-8) .leaf (-12)) (.node .leaf 4 .leaf 2)) (.node (.node .leaf 9 .leaf 1) (.node .leaf 0 .leaf (-6)))))
+        (.node
+          (.node (.node (.node .leaf (-4) .leaf (-6)) (.node .leaf 0 .leaf (-8))) (.node (.node .leaf 4 .leaf (-2)) (.node .leaf 1 .leaf (-1))))
+          (.node (.node (.node .leaf 4 .leaf 8) (.node .leaf (-12) .leaf 4)) (.node (.node .leaf 0 .leaf (-8)) (.node .leaf (-5) .leaf (-3))))))))
+
+-- psi5 (d=5, M=9, S=2, osc=106)
+(.node
+    (.node
+      (.node
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-4) .leaf (-8)) (.node .leaf 9 .leaf (-19))) (.node (.node .leaf 24 .leaf 0) (.node .leaf (-12) .leaf 8)))
+              (.node (.node (.node .leaf (-49) .leaf (-8)) (.node .leaf 51 .leaf 1)) (.node (.node .leaf 6 .leaf 15) (.node .leaf (-30) .leaf (-25)))))
+            (.node
+              (.node (.node (.node .leaf (-50) .leaf 5) (.node .leaf 36 .leaf 30)) (.node (.node .leaf 14 .leaf (-43)) (.node .leaf (-30) .leaf 46)))
+              (.node (.node (.node .leaf 19 .leaf (-6)) (.node .leaf (-25) .leaf (-40))) (.node (.node .leaf (-35) .leaf 6) (.node .leaf 11 .leaf (-1))))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-7) .leaf 38) (.node .leaf (-24) .leaf (-48))) (.node (.node .leaf 2 .leaf (-33)) (.node .leaf 6 .leaf 6)))
+              (.node (.node (.node .leaf 33 .leaf (-22)) (.node .leaf (-21) .leaf 28)) (.node (.node .leaf (-16) .leaf 21) (.node .leaf (-7) .leaf (-23)))))
+            (.node
+              (.node (.node (.node .leaf (-10) .leaf (-26)) (.node .leaf 10 .leaf 14)) (.node (.node .leaf (-2) .leaf (-14)) (.node .leaf 6 .leaf (-26))))
+              (.node (.node (.node .leaf 31 .leaf (-22)) (.node .leaf (-32) .leaf 0)) (.node (.node .leaf (-36) .leaf 5) (.node .leaf (-4) .leaf (-11)))))))
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf 9 .leaf (-14)) (.node .leaf (-16) .leaf 3)) (.node (.node .leaf (-30) .leaf (-3)) (.node .leaf 5 .leaf 2)))
+              (.node (.node (.node .leaf (-12) .leaf 22) (.node .leaf (-20) .leaf (-1))) (.node (.node .leaf (-6) .leaf (-24)) (.node .leaf 6 .leaf 16))))
+            (.node
+              (.node (.node (.node .leaf (-9) .leaf (-9)) (.node .leaf (-1) .leaf (-20))) (.node (.node .leaf (-25) .leaf 51) (.node .leaf (-5) .leaf (-44))))
+              (.node (.node (.node .leaf 4 .leaf (-2)) (.node .leaf 27 .leaf 1)) (.node (.node .leaf 21 .leaf (-17)) (.node .leaf 11 .leaf (-8))))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf 24 .leaf (-11)) (.node .leaf (-25) .leaf 9)) (.node (.node .leaf (-53) .leaf 20) (.node .leaf 13 .leaf (-5))))
+              (.node (.node (.node .leaf (-13) .leaf (-34)) (.node .leaf 1 .leaf 4)) (.node (.node .leaf 22 .leaf 11) (.node .leaf 0 .leaf (-4)))))
+            (.node
+              (.node (.node (.node .leaf 12 .leaf (-3)) (.node .leaf (-22) .leaf (-17))) (.node (.node .leaf (-7) .leaf 12) (.node .leaf 4 .leaf (-7))))
+              (.node (.node (.node .leaf (-15) .leaf (-1)) (.node .leaf (-11) .leaf 24)) (.node (.node .leaf 14 .leaf (-34)) (.node .leaf (-7) .leaf 11)))))))
+      (.node
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf 4 .leaf 4) (.node .leaf (-35) .leaf 16)) (.node (.node .leaf 9 .leaf (-13)) (.node .leaf (-8) .leaf (-11))))
+              (.node (.node (.node .leaf (-14) .leaf 1) (.node .leaf (-29) .leaf (-6))) (.node (.node .leaf (-19) .leaf (-20)) (.node .leaf 0 .leaf 10))))
+            (.node
+              (.node (.node (.node .leaf 48 .leaf (-14)) (.node .leaf (-53) .leaf (-43))) (.node (.node .leaf (-33) .leaf (-1)) (.node .leaf 53 .leaf (-17))))
+              (.node (.node (.node .leaf 16 .leaf (-4)) (.node .leaf (-12) .leaf 11)) (.node (.node .leaf 4 .leaf (-30)) (.node .leaf (-34) .leaf (-12))))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-26) .leaf (-32)) (.node .leaf 22 .leaf 22)) (.node (.node .leaf (-16) .leaf 4) (.node .leaf 2 .leaf (-12))))
+              (.node (.node (.node .leaf 27 .leaf 5) (.node .leaf (-17) .leaf (-20))) (.node (.node .leaf (-6) .leaf (-16)) (.node .leaf 5 .leaf 5))))
+            (.node
+              (.node (.node (.node .leaf (-5) .leaf 21) (.node .leaf 39 .leaf (-22))) (.node (.node .leaf 0 .leaf 8) (.node .leaf (-37) .leaf 0)))
+              (.node (.node (.node .leaf (-43) .leaf 2) (.node .leaf 23 .leaf (-26))) (.node (.node .leaf 30 .leaf 9) (.node .leaf (-23) .leaf 5))))))
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-17) .leaf (-2)) (.node .leaf (-3) .leaf (-23))) (.node (.node .leaf (-17) .leaf 8) (.node .leaf (-11) .leaf (-23))))
+              (.node (.node (.node .leaf 22 .leaf 30) (.node .leaf (-6) .leaf (-48))) (.node (.node .leaf (-16) .leaf (-6)) (.node .leaf 15 .leaf (-14)))))
+            (.node
+              (.node (.node (.node .leaf (-21) .leaf (-8)) (.node .leaf 5 .leaf 26)) (.node (.node .leaf 50 .leaf (-29)) (.node .leaf (-48) .leaf 7)))
+              (.node (.node (.node .leaf (-52) .leaf 5) (.node .leaf (-26) .leaf (-28))) (.node (.node .leaf (-5) .leaf (-2)) (.node .leaf (-19) .leaf 12)))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-7) .leaf (-30)) (.node .leaf 11 .leaf 32)) (.node (.node .leaf 37 .leaf (-2)) (.node .leaf 8 .leaf (-9))))
+              (.node (.node (.node .leaf 14 .leaf (-7)) (.node .leaf (-14) .leaf (-10))) (.node (.node .leaf (-53) .leaf 18) (.node .leaf (-16) .leaf (-1)))))
+            (.node
+              (.node (.node (.node .leaf 25 .leaf (-23)) (.node .leaf (-15) .leaf 12)) (.node (.node .leaf (-43) .leaf (-9)) (.node .leaf 10 .leaf 7)))
+              (.node (.node (.node .leaf (-28) .leaf 3) (.node .leaf 23 .leaf (-12))) (.node (.node .leaf 7 .leaf (-14)) (.node .leaf 14 .leaf (-4)))))))))
+    (.node
+      (.node
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-20) .leaf (-12)) (.node .leaf (-5) .leaf (-17))) (.node (.node .leaf (-43) .leaf 17) (.node .leaf 9 .leaf 13)))
+              (.node (.node (.node .leaf 24 .leaf (-13)) (.node .leaf 6 .leaf (-24))) (.node (.node .leaf 14 .leaf 17) (.node .leaf 0 .leaf (-13)))))
+            (.node
+              (.node (.node (.node .leaf 5 .leaf 22) (.node .leaf (-33) .leaf 9)) (.node (.node .leaf 28 .leaf (-19)) (.node .leaf (-44) .leaf (-4))))
+              (.node (.node (.node .leaf 11 .leaf (-20)) (.node .leaf (-3) .leaf 0)) (.node (.node .leaf (-12) .leaf (-21)) (.node .leaf 24 .leaf 16)))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf 50 .leaf (-23)) (.node .leaf (-5) .leaf 19)) (.node (.node .leaf (-40) .leaf 15) (.node .leaf 24 .leaf (-8))))
+              (.node (.node (.node .leaf (-47) .leaf 12) (.node .leaf 13 .leaf 4)) (.node (.node .leaf (-27) .leaf (-52)) (.node .leaf (-2) .leaf (-2)))))
+            (.node
+              (.node (.node (.node .leaf (-46) .leaf (-22)) (.node .leaf (-22) .leaf 18)) (.node (.node .leaf 23 .leaf 11) (.node .leaf (-9) .leaf (-29))))
+              (.node (.node (.node .leaf (-4) .leaf 1) (.node .leaf 21 .leaf (-7))) (.node (.node .leaf 28 .leaf 11) (.node .leaf (-6) .leaf (-3)))))))
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-11) .leaf 4) (.node .leaf (-12) .leaf (-7))) (.node (.node .leaf 53 .leaf (-30)) (.node .leaf 0 .leaf 35)))
+              (.node (.node (.node .leaf (-1) .leaf (-11)) (.node .leaf (-29) .leaf 16)) (.node (.node .leaf (-6) .leaf (-4)) (.node .leaf (-30) .leaf 8))))
+            (.node
+              (.node (.node (.node .leaf (-2) .leaf (-22)) (.node .leaf 8 .leaf (-1))) (.node (.node .leaf (-39) .leaf 25) (.node .leaf 39 .leaf (-22))))
+              (.node (.node (.node .leaf (-6) .leaf (-4)) (.node .leaf (-5) .leaf (-7))) (.node (.node .leaf (-24) .leaf (-14)) (.node .leaf 2 .leaf (-7))))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-5) .leaf 26) (.node .leaf (-6) .leaf (-44))) (.node (.node .leaf (-21) .leaf (-18)) (.node .leaf (-17) .leaf 5)))
+              (.node (.node (.node .leaf (-51) .leaf (-2)) (.node .leaf 11 .leaf (-20))) (.node (.node .leaf 49 .leaf 16) (.node .leaf 3 .leaf (-21)))))
+            (.node
+              (.node (.node (.node .leaf (-12) .leaf (-5)) (.node .leaf 32 .leaf (-5))) (.node (.node .leaf (-8) .leaf (-3)) (.node .leaf (-1) .leaf 18)))
+              (.node (.node (.node .leaf 24 .leaf (-6)) (.node .leaf (-20) .leaf (-15))) (.node (.node .leaf (-28) .leaf (-4)) (.node .leaf (-39) .leaf (-1))))))))
+      (.node
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf 11 .leaf 7) (.node .leaf 22 .leaf 11)) (.node (.node .leaf (-7) .leaf (-21)) (.node .leaf (-22) .leaf (-43))))
+              (.node (.node (.node .leaf (-18) .leaf (-37)) (.node .leaf (-21) .leaf 36)) (.node (.node .leaf 14 .leaf 3) (.node .leaf (-3) .leaf (-5)))))
+            (.node
+              (.node (.node (.node .leaf (-4) .leaf (-14)) (.node .leaf 1 .leaf (-45))) (.node (.node .leaf (-50) .leaf 22) (.node .leaf 44 .leaf (-2))))
+              (.node (.node (.node .leaf (-47) .leaf 29) (.node .leaf 23 .leaf 12)) (.node (.node .leaf 18 .leaf 20) (.node .leaf (-26) .leaf (-28))))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-42) .leaf (-8)) (.node .leaf (-18) .leaf (-18))) (.node (.node .leaf 37 .leaf (-3)) (.node .leaf (-33) .leaf 13)))
+              (.node (.node (.node .leaf 10 .leaf 28) (.node .leaf (-16) .leaf (-53))) (.node (.node .leaf 0 .leaf (-2)) (.node .leaf 3 .leaf 19))))
+            (.node
+              (.node (.node (.node .leaf 28 .leaf (-6)) (.node .leaf (-12) .leaf 5)) (.node (.node .leaf (-14) .leaf 2) (.node .leaf (-17) .leaf (-2))))
+              (.node (.node (.node .leaf (-17) .leaf (-14)) (.node .leaf (-29) .leaf 16)) (.node (.node .leaf (-31) .leaf (-34)) (.node .leaf 24 .leaf 0))))))
+        (.node
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-6) .leaf (-13)) (.node .leaf 6 .leaf 2)) (.node (.node .leaf (-23) .leaf 8) (.node .leaf 5 .leaf (-15))))
+              (.node (.node (.node .leaf 14 .leaf (-18)) (.node .leaf 14 .leaf (-8))) (.node (.node .leaf (-21) .leaf (-15)) (.node .leaf 8 .leaf (-11)))))
+            (.node
+              (.node (.node (.node .leaf (-1) .leaf 6) (.node .leaf 3 .leaf 10)) (.node (.node .leaf 21 .leaf (-40)) (.node .leaf (-43) .leaf 2)))
+              (.node (.node (.node .leaf 21 .leaf (-32)) (.node .leaf (-13) .leaf 17)) (.node (.node .leaf (-1) .leaf 24) (.node .leaf (-3) .leaf (-6))))))
+          (.node
+            (.node
+              (.node (.node (.node .leaf (-21) .leaf 6) (.node .leaf 11 .leaf (-6))) (.node (.node .leaf 20 .leaf (-17)) (.node .leaf (-37) .leaf (-24))))
+              (.node (.node (.node .leaf (-7) .leaf (-14)) (.node .leaf 9 .leaf 33)) (.node (.node .leaf (-3) .leaf (-30)) (.node .leaf (-20) .leaf (-7)))))
+            (.node
+              (.node (.node (.node .leaf (-26) .leaf 30) (.node .leaf (-44) .leaf (-39))) (.node (.node .leaf 17 .leaf (-41)) (.node .leaf 10 .leaf 5)))
+              (.node (.node (.node .leaf 18 .leaf 3) (.node .leaf (-9) .leaf (-14))) (.node (.node .leaf (-18) .leaf 27) (.node .leaf 7 .leaf (-31))))))))))

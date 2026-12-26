@@ -1,0 +1,11 @@
+For Rule 30 Prize Problem 2 (`Rule30Prize.Problem2`, asymptotic black density $1/2$ in the center column), we construct one-step local Walsh coboundaries $\mathcal{O}_d(x) = S_d z_0(x) + \Psi_d(Ux) - \Psi_d(x)$ ($z_p = (-1)^{x_p}$) and prove five results:
+
+1. On $9$ sites $[-1,7]$ at unit scale $S_4 = 1$, an integer potential $\Psi_4$ on $[0,6]$ annihilates all Walsh coefficients of Hamming weight $< 4$, telescopes with all-interval error $\le 24$, and yields $\sum_{t < n} \mathcal{O}_4(U^t x^{(0)}) = o(n) \iff \mathrm{Problem2}$ (`Rule30Submission.nine_site_order_four_iff_problem2`).
+2. On $11$ sites $[-1,9]$ at scale $S_5 = 2$, an integer potential $\Psi_5$ on $[0,8]$ annihilates all weights $< 5$ with all-interval error $\le 106$, normalized $53$ (`Rule30Submission.eleven_site_order_five_iff_problem2`).
+3. For every width $m \in \mathbb{N}$, nonzero $S \in \mathbb{Z}$, and $g_0 : \{0,1\}^m \to \mathbb{Z}$, no single-layer potential $z_0 g_0(x_1,\dots,x_m)$ annihilates all weights $< 4$ (`Rule30Submission.no_single_layer_order_four_coboundary`).
+4. For every nonempty site list $S$ with consecutive gaps $\ge 3$, $\phi_S = (-1)^{|S|+1} 2^{|S|+1} \chi_{(S+1)\cup\{\max S + 3\}}$ raises $\chi_S$ to pure Walsh weight $\ge |S|+1$ (`Rule30Submission.sparse_monomial_degree_raising`).
+5. For every width $m \in \mathbb{N}$ and integer potential $\Psi$, full-line trajectories realize center densities $0$ and $1$, and the $5$-periodic density-$3/5$ torus cancels the coboundary every $5$ steps with exact drift $-S$ (`Rule30Submission.pointwise_coboundary_density_barriers`).
+
+Relative to `Rule30FixedWalsh` (a $12$-site two-tick observable built from an $8$-site potential, for weight $< 4$, with endpoint bound $296$) and `Rule30BulkStationaryDensity`, this compresses weight $< 4$ to one tick on $9$ sites with a $12\times$ smaller constant, reaches weight $< 5$ on $11$ sites, and establishes all-width structural lifting and barrier laws. The potentials come from LLL-reduced integer nullspaces of the Koopman coboundary system verified by binary-tree fast Walsh–Hadamard transforms, while the all-width laws use Rule 30's left-permutive bijection and $z_{p+2}^2 = 1$ collision cancellation.
+
+Problem 2 remains open; nothing is claimed about decay of degree-$\ge 4$ correlations on the single-seed trajectory.

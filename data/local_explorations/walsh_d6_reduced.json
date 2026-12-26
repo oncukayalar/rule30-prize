@@ -1,0 +1,497 @@
+{
+  "optional_tools": {
+    "sympy": true,
+    "fpylll": false,
+    "flint": false,
+    "gmpy2": false
+  },
+  "syzygy_d3_to_d6": {
+    "d3_m5": {
+      "rank": 24,
+      "rows": 28,
+      "nullity": 7,
+      "formula": 7,
+      "excess": 0,
+      "wt3_zero": 2,
+      "wt4_rank_gain": 1,
+      "wt4_syz": 4,
+      "wt5_syz": 1
+    },
+    "d4_m7": {
+      "rank": 108,
+      "rows": 129,
+      "nullity": 19,
+      "formula": 19,
+      "excess": 0,
+      "wt4_zero": 3,
+      "wt5_rank_gain": 13,
+      "wt5_syz": 8,
+      "wt6_syz": 7,
+      "wt7_syz": 1
+    },
+    "d5_m9": {
+      "rank": 456,
+      "rows": 561,
+      "nullity": 55,
+      "formula": 55,
+      "excess": 0,
+      "wt5_zero": 3,
+      "wt6_rank_gain": 77,
+      "wt6_syz": 7,
+      "wt7_rank_gain": 1,
+      "wt7_syz": 35,
+      "wt8_syz": 9,
+      "wt9_syz": 1
+    },
+    "d6_m11": {
+      "rank": 1874,
+      "rows": 2379,
+      "nullity": 173,
+      "formula": 163,
+      "excess": 10,
+      "wt6_zero": 4,
+      "wt7_rank_gain": 325,
+      "wt7_syz": 5,
+      "wt8_rank_gain": 67,
+      "wt8_syz": 98,
+      "wt9_rank_gain": 1,
+      "wt9_syz": 54,
+      "wt10_syz": 11,
+      "wt11_syz": 1
+    }
+  },
+  "lp_and_zero_cols": [
+    {
+      "d": 3,
+      "s0": 0,
+      "m": 5,
+      "window": [
+        -1,
+        5
+      ],
+      "n_rows": 28,
+      "n_vars": 31,
+      "nnz": 119,
+      "avg_nnz_per_col": 3.84,
+      "zero_cols_count": 2,
+      "zero_col_sites": [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          3,
+          4
+        ]
+      ],
+      "walsh_l1_lp": {
+        "ok": true,
+        "obj": 6.24638,
+        "sec": 0.002,
+        "nnz_support": 12
+      },
+      "point_osc_lp": {
+        "ok": true,
+        "min_osc_over_S": 8.02167,
+        "sec": 0.002
+      },
+      "point_linf_lp": {
+        "ok": true,
+        "min_linf_over_S": 6.17383,
+        "sec": 0.002
+      },
+      "sec": 0.008
+    },
+    {
+      "d": 4,
+      "s0": 0,
+      "m": 7,
+      "window": [
+        -1,
+        7
+      ],
+      "n_rows": 129,
+      "n_vars": 127,
+      "nnz": 1378,
+      "avg_nnz_per_col": 10.85,
+      "zero_cols_count": 3,
+      "zero_col_sites": [
+        [
+          0,
+          1,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ]
+      ],
+      "walsh_l1_lp": {
+        "ok": true,
+        "obj": 29.51239,
+        "sec": 0.003,
+        "nnz_support": 76
+      },
+      "point_osc_lp": {
+        "ok": true,
+        "min_osc_over_S": 15.87733,
+        "sec": 0.01
+      },
+      "point_linf_lp": {
+        "ok": true,
+        "min_linf_over_S": 12.94123,
+        "sec": 0.014
+      },
+      "sec": 0.037
+    },
+    {
+      "d": 5,
+      "s0": 0,
+      "m": 9,
+      "window": [
+        -1,
+        9
+      ],
+      "n_rows": 561,
+      "n_vars": 511,
+      "nnz": 16318,
+      "avg_nnz_per_col": 31.93,
+      "zero_cols_count": 3,
+      "zero_col_sites": [
+        [
+          0,
+          1,
+          4,
+          5,
+          8
+        ],
+        [
+          0,
+          1,
+          4,
+          7,
+          8
+        ],
+        [
+          0,
+          3,
+          4,
+          7,
+          8
+        ]
+      ],
+      "walsh_l1_lp": {
+        "ok": true,
+        "obj": 95.73721,
+        "sec": 0.088,
+        "nnz_support": 325
+      },
+      "point_osc_lp": {
+        "ok": true,
+        "min_osc_over_S": 31.48875,
+        "sec": 0.358
+      },
+      "point_linf_lp": {
+        "ok": true,
+        "min_linf_over_S": 24.52308,
+        "sec": 0.519
+      },
+      "sec": 1.176
+    },
+    {
+      "d": 6,
+      "s0": 0,
+      "m": 11,
+      "window": [
+        -1,
+        11
+      ],
+      "n_rows": 2379,
+      "n_vars": 2047,
+      "nnz": 192736,
+      "avg_nnz_per_col": 94.16,
+      "zero_cols_count": 4,
+      "zero_col_sites": [
+        [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9
+        ],
+        [
+          0,
+          1,
+          4,
+          5,
+          9,
+          10
+        ],
+        [
+          0,
+          1,
+          5,
+          6,
+          9,
+          10
+        ],
+        [
+          1,
+          2,
+          5,
+          6,
+          9,
+          10
+        ]
+      ],
+      "walsh_l1_lp": {
+        "ok": true,
+        "obj": 337.83683,
+        "sec": 11.089,
+        "nnz_support": 1389
+      },
+      "point_osc_lp": {
+        "ok": false,
+        "min_osc_over_S": null,
+        "sec": 32.174
+      },
+      "point_linf_lp": {
+        "ok": false,
+        "min_linf_over_S": null,
+        "sec": 30.216
+      },
+      "sec": 83.331
+    },
+    {
+      "d": 6,
+      "s0": -1,
+      "m": 10,
+      "window": [
+        -2,
+        9
+      ],
+      "n_rows": 1585,
+      "n_vars": 1023,
+      "nnz": 79787,
+      "avg_nnz_per_col": 77.99,
+      "zero_cols_count": 1,
+      "zero_col_sites": [
+        [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9
+        ]
+      ],
+      "walsh_l1_lp": {
+        "ok": false,
+        "obj": null,
+        "sec": 0.686
+      },
+      "point_osc_lp": {
+        "ok": true,
+        "min_osc_over_S": 30146.1474,
+        "sec": 1.915
+      },
+      "point_linf_lp": {
+        "ok": true,
+        "min_linf_over_S": 27117.08828,
+        "sec": 3.084
+      },
+      "sec": 7.718
+    },
+    {
+      "d": 6,
+      "s0": 0,
+      "m": 12,
+      "window": [
+        -1,
+        12
+      ],
+      "n_rows": 3472,
+      "n_vars": 4095,
+      "nnz": 443730,
+      "avg_nnz_per_col": 108.36,
+      "zero_cols_count": 19,
+      "zero_col_sites": [
+        [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9
+        ],
+        [
+          0,
+          1,
+          4,
+          5,
+          9,
+          10
+        ],
+        [
+          0,
+          1,
+          5,
+          6,
+          9,
+          10
+        ],
+        [
+          1,
+          2,
+          5,
+          6,
+          9,
+          10
+        ],
+        [
+          0,
+          1,
+          4,
+          5,
+          8,
+          11
+        ],
+        [
+          0,
+          1,
+          4,
+          7,
+          8,
+          11
+        ],
+        [
+          0,
+          3,
+          4,
+          7,
+          8,
+          11
+        ],
+        [
+          0,
+          1,
+          4,
+          5,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          5,
+          6,
+          10,
+          11
+        ],
+        [
+          1,
+          2,
+          5,
+          6,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          4,
+          7,
+          10,
+          11
+        ],
+        [
+          0,
+          3,
+          4,
+          7,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          6,
+          7,
+          10,
+          11
+        ],
+        [
+          1,
+          2,
+          6,
+          7,
+          10,
+          11
+        ],
+        [
+          0,
+          3,
+          6,
+          7,
+          10,
+          11
+        ],
+        [
+          2,
+          3,
+          6,
+          7,
+          10,
+          11
+        ],
+        [
+          0,
+          2,
+          3,
+          6,
+          7,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          4,
+          6,
+          7,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          4,
+          5,
+          8,
+          10,
+          11
+        ]
+      ],
+      "walsh_l1_lp": {
+        "ok": false,
+        "obj": null,
+        "sec": 30.308
+      },
+      "point_osc_lp": null,
+      "point_linf_lp": null,
+      "sec": 31.47
+    }
+  ]
+}
