@@ -1,6 +1,6 @@
 # Rule 30 Prize — Lean 4 Formalizations, Witness Synthesizers, and Research Notes
 
-Companion repository for 12 pull requests to [WolframInstitute/Rule30PrizeKit](https://github.com/WolframInstitute/Rule30PrizeKit) (7 merged, 5 open) and 3 verified submissions to the [Wolfram Rule 30 Prizes](https://rule30prize.org/) portal, contributed by Oncu Kayalar with Antigravity.
+Companion repository for 13 pull requests to [WolframInstitute/Rule30PrizeKit](https://github.com/WolframInstitute/Rule30PrizeKit) (8 merged, 5 open) and 3 verified submissions to the [Wolfram Rule 30 Prizes](https://rule30prize.org/) portal, contributed by Oncu Kayalar with Antigravity.
 
 **All three $10,000 Rule 30 Prize problems (`Problem1`, `Problem2`, and `Problem3`) remain open.** Everything here consists of machine-checked partial results (Core Lean 4.35.0, no `sorry`, no `native_decide`, standard axioms `propext`, `Classical.choice`, and `Quot.sound`), exact certificate generators, and frontier research notes.
 
@@ -17,22 +17,25 @@ Companion repository for 12 pull requests to [WolframInstitute/Rule30PrizeKit](h
 | [#830](https://github.com/WolframInstitute/Rule30PrizeKit/pull/830) | Open | Kit only | `Rule30LeftRichnessEight.lean`, `Rule30Certificates/LeftRichnessEight.lean`, `Rule30Certificates/StripButterfly.lean` | Refined 7,736-state width-8 strip cover and 12-step `48 / 5` super-eigenvector lowering the periodic left-word ceiling below `3 / 11` bits per cell and the hearing pair threshold to `3 / 22`. |
 | [#832](https://github.com/WolframInstitute/Rule30PrizeKit/pull/832) | Merged | Kit only | `Rule30OrderSixWalsh.lean`, `Rule30Certificates/OrderSixWalsh.lean` | Completes the one-step Walsh staircase through order 6 (unit scale on 13 sites, bound 287,320, bit-packed SIMD FWHT), proves sharp minimum width `2d - 1` for orders 2–6 via Farkas-Parseval duals, and establishes all-order `PairGap3` syzygies and gauge invariance. |
 | [#846](https://github.com/WolframInstitute/Rule30PrizeKit/pull/846) | Open | Kit only | `Rule30SmallWidthFactors.lean` | Unconditional all-lag Boolean local-factor classification for widths 1 <= w <= 4 (8 dihedral Patt rules at width 4), infinite non-reversible composite family `pattAfterStep`, and failure of composition closure via `stepAfterPatt1`. |
-| [#847](https://github.com/WolframInstitute/Rule30PrizeKit/pull/847) | Open | Kit only | `Rule30PeriodicClockFork.lean` | Phase-aligned fork horizons beside periodic columns, exact renewal counts for multi-pulse double-black and odd-black metallic-ratio clocks, single-seed seven-cell bound `24 * 63^K / 53^K` with diagonal alignment, reader criteria, and finite-seed origin barriers. |
+| [#847](https://github.com/WolframInstitute/Rule30PrizeKit/pull/847) | Merged | Kit only | `Rule30PeriodicClockFork.lean` | Phase-aligned fork horizons beside periodic columns, exact renewal counts for multi-pulse double-black and odd-black metallic-ratio clocks, single-seed seven-cell bound `24 * 63^K / 53^K` with diagonal alignment, reader criteria, and finite-seed origin barriers. |
 | [#857](https://github.com/WolframInstitute/Rule30PrizeKit/pull/857) | Open | Kit only | `Rule30WidthFiveFactors.lean`, `Rule30Certificates/WidthFiveFactors.lean`, `Rule30Certificates/WidthFiveFactorsP0.lean`..`P7.lean` | Top-degree exclusion for all widths `w >= 2`, 18 quartic reversible families (36 with complements; 4 with asymmetric minimal inverse span 6), 38 distinct width-5 local factors, and 8-page byte-composed SIMD certificates classifying minimal-span width-5 cubic local factors as strictly `evolRule 2 q0`. |
 | [#858](https://github.com/WolframInstitute/Rule30PrizeKit/pull/858) | Open | Kit only | `Rule30AsymmetricReversibleFactors.lean` | Inverse-span rigidity for shift-commuting reversible Boolean maps, two-parameter marker-cascade family `cascadeRule` with exact minimal-span two-sided inverse `cascadeInvRule` (span gap `(m - 1) * s`, exact ANF degree `m + 2`), and realization of every degree `d >= 3` as a contiguous width-`(d + 1)` non-permutive reversible factor filling the even-degree gap. |
+| [#863](https://github.com/WolframInstitute/Rule30PrizeKit/pull/863) | Open | Kit only | `Rule30OrderSevenWalshDual.lean`, `Rule30Certificates/OrderSevenWalshDual.lean` | 71-bit SIMD-packed Farkas-Parseval spectral duals ruling out width-`<= 12` order-7 one-step Walsh coboundaries at center and west-shifted site `0`, arbitrary spatial-offset obstructions for orders 2 through 5 at widths `m <= 2 * d - 2`, converse `PairGap3` monomial zero-column characterization, and non-monomial binomial-cluster (`ClusterGap3`) syzygies and gauge invariance. |
 
 ## Directory Layout
 
-- `lean_contributions/` — Snapshot of all 26 original Lean 4.35.0 modules and certificates mirroring `WolframInstitute/Rule30PrizeKit/lean/`.
+- `lean_contributions/` — Snapshot of all 28 original Lean 4.35.0 modules and certificates mirroring `WolframInstitute/Rule30PrizeKit/lean/`.
 - `scripts/` — Witness synthesis, automaton minimization, essay builders, and Lean certificate generators:
   - `colab_witness_search.py` — GPU/CPU Walsh nullspace and eastern-strip subset DFA search (`W = 4..8`).
   - `gen_twocol_w8_lean.py` — Emits `Rule30Certificates/TwoColumnEntropyEight.lean`.
   - `gen_left_richness_w8_lean.py` — Emits `Rule30Certificates/LeftRichnessEight.lean`.
   - `gen_order_six_walsh_lean.py` — Exact 520+-bit Babai + IRLS + 1-opt generator emitting `Rule30Certificates/OrderSixWalsh.lean`.
+  - `synth_order_seven_walsh_dual.py` — Exact spectral dual synthesizer and Lean generator emitting `Rule30Certificates/OrderSevenWalshDual.lean`.
   - `build_avenue1_certificates.py`, `explore_avenue1_walsh_coboundary.py`, `gate_avenue2_feasibility.py`, `explore_g0_clearing.py`, `survey_frontiers.py`, and essay builders.
 - `scripts/order6_solvers/` — Self-contained C++ (`-O3`) and Python solvers used to discover and LLL-reduce the order-6 primal and dual Walsh witnesses (`order6_walsh_helper.cpp`, `lll_int128.cpp`, `lll_bigint.cpp`, `probe_order6_walsh.py`, `reduce_d6_fast.py`, `run_synth_primal.py`, `synth_duals.py`).
 - `data/` — Verified JSON certificates and probe outputs:
   - `data/order_six_walsh/` — Exact integer witnesses `psi_d2.json`, `psi_d3.json`, `psi_d6.json`, and `dual_d2.json` through `dual_d6.json`.
+  - `data/order_seven_walsh/` — Verified 71-bit order-7 width-12 spectral duals (`spec_dual_d7.json`) and 17 interior-offset duals for orders 2 through 5 (`small_interior_duals.json`).
   - `data/colab/r30-search1/` — Tesla T4 search logs, `strip_W4..W8_cert.json`, and Walsh rank/feasibility outputs through order 7.
   - `data/local_explorations/` — Local doubles-separation and reduced Walsh probes.
 - `submission/`, `submission_walsh/`, `submission_cubic/` — Abstracts, Markdown essays, and backup Lean files for the three Wolfram Prize portal submissions (compiled `.nb` notebooks are omitted from git; regenerate them via the official `MarkdownToNotebook.wl` tool from the portal).
