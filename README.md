@@ -1,6 +1,6 @@
 # Rule 30 Prize — Lean 4 Formalizations, Witness Synthesizers, and Research Notes
 
-Companion repository for 11 pull requests to [WolframInstitute/Rule30PrizeKit](https://github.com/WolframInstitute/Rule30PrizeKit) (7 merged, 4 open) and 3 verified submissions to the [Wolfram Rule 30 Prizes](https://rule30prize.org/) portal, contributed by Oncu Kayalar with Antigravity.
+Companion repository for 12 pull requests to [WolframInstitute/Rule30PrizeKit](https://github.com/WolframInstitute/Rule30PrizeKit) (7 merged, 5 open) and 3 verified submissions to the [Wolfram Rule 30 Prizes](https://rule30prize.org/) portal, contributed by Oncu Kayalar with Antigravity.
 
 **All three $10,000 Rule 30 Prize problems (`Problem1`, `Problem2`, and `Problem3`) remain open.** Everything here consists of machine-checked partial results (Core Lean 4.35.0, no `sorry`, no `native_decide`, standard axioms `propext`, `Classical.choice`, and `Quot.sound`), exact certificate generators, and frontier research notes.
 
@@ -19,10 +19,11 @@ Companion repository for 11 pull requests to [WolframInstitute/Rule30PrizeKit](h
 | [#846](https://github.com/WolframInstitute/Rule30PrizeKit/pull/846) | Open | Kit only | `Rule30SmallWidthFactors.lean` | Unconditional all-lag Boolean local-factor classification for widths 1 <= w <= 4 (8 dihedral Patt rules at width 4), infinite non-reversible composite family `pattAfterStep`, and failure of composition closure via `stepAfterPatt1`. |
 | [#847](https://github.com/WolframInstitute/Rule30PrizeKit/pull/847) | Open | Kit only | `Rule30PeriodicClockFork.lean` | Phase-aligned fork horizons beside periodic columns, exact renewal counts for multi-pulse double-black and odd-black metallic-ratio clocks, single-seed seven-cell bound `24 * 63^K / 53^K` with diagonal alignment, reader criteria, and finite-seed origin barriers. |
 | [#857](https://github.com/WolframInstitute/Rule30PrizeKit/pull/857) | Open | Kit only | `Rule30WidthFiveFactors.lean`, `Rule30Certificates/WidthFiveFactors.lean`, `Rule30Certificates/WidthFiveFactorsP0.lean`..`P7.lean` | Top-degree exclusion for all widths `w >= 2`, 18 quartic reversible families (36 with complements; 4 with asymmetric minimal inverse span 6), 38 distinct width-5 local factors, and 8-page byte-composed SIMD certificates classifying minimal-span width-5 cubic local factors as strictly `evolRule 2 q0`. |
+| [#858](https://github.com/WolframInstitute/Rule30PrizeKit/pull/858) | Open | Kit only | `Rule30AsymmetricReversibleFactors.lean` | Inverse-span rigidity for shift-commuting reversible Boolean maps, two-parameter marker-cascade family `cascadeRule` with exact minimal-span two-sided inverse `cascadeInvRule` (span gap `(m - 1) * s`, exact ANF degree `m + 2`), and realization of every degree `d >= 3` as a contiguous width-`(d + 1)` non-permutive reversible factor filling the even-degree gap. |
 
 ## Directory Layout
 
-- `lean_contributions/` — Snapshot of all 25 original Lean 4.35.0 modules and certificates mirroring `WolframInstitute/Rule30PrizeKit/lean/`.
+- `lean_contributions/` — Snapshot of all 26 original Lean 4.35.0 modules and certificates mirroring `WolframInstitute/Rule30PrizeKit/lean/`.
 - `scripts/` — Witness synthesis, automaton minimization, essay builders, and Lean certificate generators:
   - `colab_witness_search.py` — GPU/CPU Walsh nullspace and eastern-strip subset DFA search (`W = 4..8`).
   - `gen_twocol_w8_lean.py` — Emits `Rule30Certificates/TwoColumnEntropyEight.lean`.
