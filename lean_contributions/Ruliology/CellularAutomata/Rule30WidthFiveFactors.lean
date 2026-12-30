@@ -13,6 +13,7 @@ public import Ruliology.CellularAutomata.Rule30PermutiveFactors
 public import Ruliology.CellularAutomata.Rule30QuadraticFactors
 public import Ruliology.CellularAutomata.Rule30LinearComplexity
 public import Ruliology.CellularAutomata.Rule30CubicFactors
+public import Ruliology.CellularAutomata.Rule30SmallWidthFactors
 public import Ruliology.CellularAutomata.Rule30Certificates.WidthFiveFactors
 public import Ruliology.CellularAutomata.Rule30Certificates.WidthFiveFactorsP0
 public import Ruliology.CellularAutomata.Rule30Certificates.WidthFiveFactorsP1
@@ -87,45 +88,19 @@ open Ruliology.CellularAutomata.Rule30LinearComplexity (DistinctList)
 open Ruliology.CellularAutomata.Rule30CubicFactors
   (iterBoolDeriv HasDegreeAtMost hasDegreeAtMost_mono reversible_is_local_factor
    evolRule evol_two_exact_degree_three shifted_iterate_le_two_is_cubic_factor)
+open Ruliology.CellularAutomata.Rule30CubicFactors (piB_one_shiftCommutes piB_one_originLocal)
+open Ruliology.CellularAutomata.Rule30SmallWidthFactors
+  (piB_one_eq_ruleList exact_of_local_factor bitCons bitCons_testBit_zero bitCons_testBit_succ
+   bitCons_lt packBitsFrom packBitsFrom_testBit packBitsFrom_lt packRule testBit_packRule
+   packRule_lt eq_of_packRule_eq two_pow_pred_mul unpackBoolList unpackBoolList_length
+   unpackBoolList_getD cntRange cntRange_congr cntRange_add cntRange_not_add matchObs countPre
+   countPre_eq_cntRange obsFrom_eq_matchObs checkDep0Go checkDepLastGo checkLPGo checkRPGo
+   bool_xor_eq_true ringCfg stepRingAux stepRing stepRingAux_eq iterStepRing evol_ringCfg
+   winRingAux winRing winRingAux_eq obsRingAux obsRing obsRingAux_eq obsRing_testBit
+   checkOrbitSteps checkOrbit checkOrbitSteps_spec iterStepRing_reduce checkOrbit_refutes_exact
+   negRule_properties)
 
 /-! ## Section 1: Binary packing helpers and top-degree exclusion at all widths `w ≥ 2` -/
-
-private def bitCons (b : Bool) (r : Nat) : Nat := b.toNat + 2 * r
-
-private theorem bitCons_testBit_zero (b : Bool) (r : Nat) :
-    (bitCons b r).testBit 0 = b := by
-  cases b <;> simp [bitCons, Nat.testBit_zero] <;> omega
-
-private theorem bitCons_testBit_succ (b : Bool) (r j : Nat) :
-    (bitCons b r).testBit (j + 1) = r.testBit j := by
-  rw [Nat.testBit_succ]
-  have hdiv : bitCons b r / 2 = r := by cases b <;> simp [bitCons, Bool.toNat] <;> omega
-  rw [hdiv]
-
-private theorem bitCons_lt {b : Bool} {r n : Nat} (hr : r < 2 ^ n) :
-    bitCons b r < 2 ^ (n + 1) := by
-  rw [Nat.pow_succ]; cases b <;> simp [bitCons, Bool.toNat] <;> omega
-
-private def packBitsFrom (k : Nat) : Nat → (Nat → Bool) → Nat
-  | 0, _ => 0
-  | n + 1, f => bitCons (f k) (packBitsFrom (k + 1) n f)
-
-private theorem packBitsFrom_testBit (k n : Nat) (f : Nat → Bool) (j : Nat) (hj : j < n) :
-    (packBitsFrom k n f).testBit j = f (k + j) := by
-  induction n generalizing k j with
-  | zero => omega
-  | succ n ih =>
-    cases j with
-    | zero => rw [packBitsFrom, bitCons_testBit_zero, Nat.add_zero]
-    | succ j =>
-      rw [packBitsFrom, bitCons_testBit_succ, ih (k + 1) j (by omega)]
-      congr 1; omega
-
-private theorem packBitsFrom_lt (k n : Nat) (f : Nat → Bool) :
-    packBitsFrom k n f < 2 ^ n := by
-  induction n generalizing k with
-  | zero => simp [packBitsFrom]
-  | succ n ih => exact bitCons_lt (ih (k + 1))
 
 private def packFin (w : Nat) (u : Fin w → Bool) : Nat :=
   packBitsFrom 0 w (fun j => if h : j < w then u ⟨j, h⟩ else false)
@@ -139,82 +114,11 @@ private theorem packFin_testBit (w : Nat) (u : Fin w → Bool) (j : Fin w) :
   rw [packBitsFrom_testBit 0 w _ j.val j.isLt, Nat.zero_add]
   simp only [j.isLt, ↓reduceDIte]
 
-private def packRule (w : Nat) (Phi : (Fin w → Bool) → Bool) : Nat :=
-  packBitsFrom 0 (2 ^ w) (fun mask => Phi (fun j => mask.testBit j.val))
-
-private theorem testBit_packRule {w : Nat} (Phi : (Fin w → Bool) → Bool) (mask : Nat) :
-    (packRule w Phi).testBit (mask % 2 ^ w) = Phi (fun j => mask.testBit j.val) := by
-  have hlt : mask % 2 ^ w < 2 ^ w := Nat.mod_lt _ (Nat.pow_pos (by decide))
-  rw [packRule, packBitsFrom_testBit 0 (2 ^ w) _ (mask % 2 ^ w) hlt, Nat.zero_add]
-  congr 1; funext j
-  rw [Nat.testBit_mod_two_pow]; simp [j.isLt]
-
-private theorem packRule_lt (w : Nat) (Phi : (Fin w → Bool) → Bool) :
-    packRule w Phi < 2 ^ (2 ^ w) :=
-  packBitsFrom_lt 0 (2 ^ w) _
-
-private theorem eq_of_packRule_eq {w : Nat} {Phi1 Phi2 : (Fin w → Bool) → Bool}
-    (h : packRule w Phi1 = packRule w Phi2) : Phi1 = Phi2 := by
-  funext u
-  let mask := packFin w u
-  have hlt : mask < 2 ^ w := packFin_lt w u
-  have harg : (fun j : Fin w => mask.testBit j.val) = u := funext (packFin_testBit w u)
-  have e1 := testBit_packRule Phi1 mask
-  have e2 := testBit_packRule Phi2 mask
-  rw [Nat.mod_eq_of_lt hlt, harg] at e1 e2
-  rw [← e1, ← e2, h]
-
 private theorem testBit_packRule_of_lt {w : Nat} (Phi : (Fin w → Bool) → Bool)
     (mask : Nat) (h : mask < 2 ^ w) :
     (packRule w Phi).testBit mask = Phi (fun j => mask.testBit j.val) := by
   have e := testBit_packRule Phi mask
   rwa [Nat.mod_eq_of_lt h] at e
-
-private theorem two_pow_pred_mul (w : Nat) (hw : 1 ≤ w) : 2 ^ w = 2 * 2 ^ (w - 1) := by
-  cases w with
-  | zero => omega
-  | succ w' => simp [Nat.pow_succ, Nat.mul_comm]
-
-private theorem piB_one_shiftCommutes {w : Nat} (Phi : (Fin w → Bool) → Bool) :
-    ShiftCommutes (PiB 1 Phi) := by
-  intro d x i
-  unfold PiB shiftCfg
-  congr 1; funext j; congr 1; omega
-
-private theorem piB_one_originLocal {w : Nat} (Phi : (Fin w → Bool) → Bool) :
-    OriginLocal (w - 1) (PiB 1 Phi) := by
-  intro x y hag
-  unfold PiB
-  congr 1; funext j
-  exact hag (((1 : Nat) : Int) * 0 + (j.val : Int)) (by omega) (by omega)
-
-private theorem piB_one_eq_ruleList {w : Nat} (Phi : (Fin w → Bool) → Bool) (x : Row) (i : Int) :
-    PiB 1 Phi x i = Phi (fun j => (strip x (i * ((1 : Nat) : Int)) w).getD j.val false) := by
-  unfold PiB
-  congr 1; funext j
-  have hlen : j.val < (strip x (i * ((1 : Nat) : Int)) w).length := by
-    rw [length_strip]; exact j.isLt
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen, Option.getD_some,
-      get_strip x (i * ((1 : Nat) : Int)) w j.val hlen]
-  congr 1; omega
-
-private theorem exact_of_local_factor {w k r : Nat} (Phi : (Fin w → Bool) → Bool)
-    (G : (Int → Bool) → (Int → Bool)) (_hLoc : OriginLocal r G)
-    (hFac : ∀ x : Int → Bool, PiB 1 Phi (evol x k) = G (PiB 1 Phi x)) :
-    Exact 1 w k 0 (fun l => Phi (fun j => l.getD j.val false)) := by
-  intro x y hSame i
-  have hpi : PiB 1 Phi x = PiB 1 Phi y := by
-    funext q
-    rw [piB_one_eq_ruleList Phi x q, piB_one_eq_ruleList Phi y q]
-    exact hSame q
-  have hjump : ∀ z : Row, jump k 0 z = evol z k := fun z => funext fun q => by
-    unfold jump; rw [Int.add_zero]
-  rw [hjump x, hjump y]
-  change (fun l => Phi (fun j => l.getD j.val false)) (strip (evol x k) (i * ((1 : Nat) : Int)) w) =
-         (fun l => Phi (fun j => l.getD j.val false)) (strip (evol y k) (i * ((1 : Nat) : Int)) w)
-  dsimp only
-  rw [← piB_one_eq_ruleList Phi (evol x k) i, ← piB_one_eq_ruleList Phi (evol y k) i,
-      hFac x, hFac y, hpi]
 
 private theorem nonconstant_of_minimalSpan {w : Nat} (hw : 1 ≤ w) (Phi : (Fin w → Bool) → Bool)
     (hMS : MinimalSpan hw Phi) :
@@ -337,9 +241,6 @@ private theorem filter_length_eq_of_nodup_subset {α : Type} [DecidableEq α] (L
   have _ := hnd2
   omega
 
-private theorem mem_allLists_iff {n : Nat} {u : List Bool} : u ∈ allLists n ↔ u.length = n :=
-  ⟨length_of_mem_allLists n u, fun h => h ▸ mem_allLists u⟩
-
 private def finToWord (w : Nat) (v : Fin w → Bool) : List Bool :=
   (List.range w).map (fun q => if h : q < w then v ⟨q, h⟩ else false)
 
@@ -399,7 +300,7 @@ theorem no_top_degree_exact_factor_all_widths
   have hsub : ∀ x ∈ L1, x ∈ L2 := by
     intro x hx
     rcases List.mem_map.mp hx with ⟨v, _, rfl⟩
-    exact mem_allLists_iff.mpr (finToWord_length w v)
+    exact Rule30FactorBalanceAndSurjectivity.mem_allLists_iff.mpr (finToWord_length w v)
   let q : List Bool → Bool := fun l => obsWord w 1 P l == [true]
   have hfeq := filter_length_eq_of_nodup_subset L1 L2 q hnd1 hnd2 hLlen hsub
   have hmap_len : (L1.filter q).length = ((subcubeInputs w coords u).filter Phi).length := by
@@ -841,21 +742,6 @@ private theorem w5QuarticInv_originLocal (id : Fin 18) (q0 : Bool) :
   have ⟨hw_le, hsh_le⟩ := w5InvBounds id
   have hlt := j.isLt
   rw [hag (((1 : Nat) : Int) * (0 - (w5InvShift id : Int)) + (j.val : Int)) (by omega) (by omega)]
-
-private def checkDep0Go (tt n : Nat) : Bool :=
-  Nat.rec false (fun s ih => Bool.or (Bool.xor (tt.testBit (2 * s)) (tt.testBit (1 + 2 * s))) ih) n
-
-private def checkDepLastGo (half tt n : Nat) : Bool :=
-  Nat.rec false (fun s ih => Bool.or (Bool.xor (tt.testBit s) (tt.testBit (s + half))) ih) n
-
-private def checkLPGo (tt n : Nat) : Bool :=
-  Nat.rec true (fun s ih => Bool.and (Bool.xor (tt.testBit (2 * s)) (tt.testBit (1 + 2 * s))) ih) n
-
-private def checkRPGo (half tt n : Nat) : Bool :=
-  Nat.rec true (fun s ih => Bool.and (Bool.xor (tt.testBit s) (tt.testBit (s + half))) ih) n
-
-private theorem bool_xor_eq_true {a b : Bool} : Bool.xor a b = true ↔ a ≠ b := by
-  cases a <;> cases b <;> decide
 
 private theorem xor_ne_iff (a b c : Bool) : xor a c ≠ xor b c ↔ a ≠ b := by
   cases a <;> cases b <;> cases c <;> decide
@@ -1540,25 +1426,6 @@ private theorem conjPMask_eq_pack (pm : Nat) :
     conjPMask pm = packBitsFrom 0 16 (fun z => pm.testBit (15 - z)) :=
   packBitsFromCert_eq 0 16 _
 
-private def cntRange (p : Nat → Bool) : Nat → Nat
-  | 0 => 0
-  | u + 1 => (cond (p u) 1 0) + cntRange p u
-
-private theorem cntRange_congr {p q : Nat → Bool} {N : Nat}
-    (h : ∀ u, u < N → p u = q u) : cntRange p N = cntRange q N := by
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    rw [cntRange, cntRange, h N (by omega), ih (fun u hu => h u (by omega))]
-
-private theorem cntRange_not_add (p : Nat → Bool) (N : Nat) :
-    cntRange (fun u => Bool.not (p u)) N + cntRange p N = N := by
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    rw [cntRange, cntRange]
-    cases p N <;> simp only [Bool.not_false, Bool.not_true, Bool.cond_true, Bool.cond_false] <;> omega
-
 private theorem cntRange_split_even_odd (p : Nat → Bool) (K : Nat) :
     cntRange p (2 * K) = cntRange (fun u => p (2 * u)) K + cntRange (fun u => p (2 * u + 1)) K := by
   induction K with
@@ -1741,30 +1608,6 @@ private theorem quadPMask_quadIdxOf (pm : Nat) (hpm : pm < 65536)
   rwa [hmk] at hres
 
 /-! ### Finite-diamond and periodic-ring refutation soundness for width 5 -/
-
-private def unpackBoolList : Nat → Nat → List Bool
-  | 0, _ => []
-  | n + 1, u => (u % 2 == 1) :: unpackBoolList n (u / 2)
-
-private theorem unpackBoolList_length (n u : Nat) : (unpackBoolList n u).length = n := by
-  induction n generalizing u with
-  | zero => rfl
-  | succ n ih => simp [unpackBoolList, ih]
-
-private theorem unpackBoolList_getD (n u k : Nat) :
-    (unpackBoolList n u).getD k false = if k < n then u.testBit k else false := by
-  induction n generalizing u k with
-  | zero => simp [unpackBoolList]
-  | succ n ih =>
-    cases k with
-    | zero =>
-      simp only [unpackBoolList, Nat.zero_lt_succ, ↓reduceIte, Nat.testBit_zero]
-      change (u % 2 == 1) = decide (u % 2 = 1)
-      by_cases h : u % 2 = 1 <;> simp [h, beq_false_of_ne]
-    | succ k =>
-      change (unpackBoolList n (u / 2)).getD k false = if k + 1 < n + 1 then u.testBit (k + 1) else false
-      rw [ih (u / 2) k, Nat.testBit_succ]
-      simp only [Nat.succ_lt_succ_iff]
 
 private theorem unpackBoolList_inj (n u1 u2 : Nat) (h1 : u1 < 2 ^ n) (h2 : u2 < 2 ^ n)
     (heq : unpackBoolList n u1 = unpackBoolList n u2) : u1 = u2 := by
@@ -1970,28 +1813,6 @@ private theorem checkDiamond_refutes_exact {m k : Nat} {d : Int} (hk : 1 ≤ k)
     exact List.append_cancel_right (List.append_cancel_left hUV)
   exact hne (unpackBoolList_inj m u1 u2 hu1' hu2' hmid)
 
-private def ringCfg (L mask : Nat) (i : Int) : Bool :=
-  mask.testBit (i % (L : Int)).toNat
-
-private def stepRingAux (L mask : Nat) : Nat → Nat → Nat
-  | _, 0 => 0
-  | k, n + 1 =>
-      bitCons (rule (mask.testBit ((k + L - 1) % L)) (mask.testBit k) (mask.testBit ((k + 1) % L)))
-        (stepRingAux L mask (k + 1) n)
-
-private def stepRing (L mask : Nat) : Nat := stepRingAux L mask 0 L
-
-private theorem stepRingAux_eq (L mask k n : Nat) :
-    stepRingAux L mask k n = packBitsFrom k n (fun i =>
-      rule (mask.testBit ((i + L - 1) % L)) (mask.testBit i) (mask.testBit ((i + 1) % L))) := by
-  induction n generalizing k with
-  | zero => rfl
-  | succ n ih => simp [stepRingAux, packBitsFrom, ih]
-
-private def iterStepRing (L : Nat) : Nat → Nat → Nat
-  | 0, mask => mask
-  | k + 1, mask => stepRing L (iterStepRing L k mask)
-
 private theorem iterStepRing_succ_left (L t m : Nat) :
     iterStepRing L (t + 1) m = iterStepRing L t (stepRing L m) := by
   induction t with
@@ -2008,90 +1829,6 @@ private theorem iterStepRing_add (L a b m : Nat) :
     rw [Nat.succ_add]
     change stepRing L (iterStepRing L (a + b) m) = stepRing L (iterStepRing L a (iterStepRing L b m))
     rw [ih]
-
-private theorem evol_ringCfg (L : Nat) (hL : 0 < L) (mask k : Nat) :
-    evol (ringCfg L mask) k = ringCfg L (iterStepRing L k mask) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    funext i
-    change rule (evol (ringCfg L mask) k (i - 1))
-                (evol (ringCfg L mask) k i)
-                (evol (ringCfg L mask) k (i + 1)) =
-           ringCfg L (stepRing L (iterStepRing L k mask)) i
-    rw [ih]; unfold ringCfg stepRing; rw [stepRingAux_eq]
-    let idx : Nat := (i % (L : Int)).toNat
-    have hidx : idx < L := by
-      have h1 : 0 ≤ i % (L : Int) := Int.emod_nonneg i (by omega)
-      have h2 : i % (L : Int) < (L : Int) := Int.emod_lt_of_pos i (by omega)
-      omega
-    rw [packBitsFrom_testBit 0 L _ idx hidx, Nat.zero_add]
-    have hLidx : ((i - 1) % (L : Int)).toNat = (idx + L - 1) % L := by
-      have hm : (i - 1) % (L : Int) = ((idx + L - 1 : Nat) : Int) % (L : Int) := by
-        have h1 : i = (L : Int) * (i / (L : Int)) + (idx : Int) := by
-          have := Int.emod_def i (L : Int)
-          have hnn : 0 ≤ i % (L : Int) := Int.emod_nonneg i (by omega)
-          omega
-        rw [h1]
-        have h2 : (L : Int) * (i / (L : Int)) + (idx : Int) - 1 =
-            ((idx + L - 1 : Nat) : Int) + (L : Int) * (i / (L : Int) - 1) := by
-          rw [Int.mul_sub, Int.mul_one]; omega
-        rw [h2, Int.add_mul_emod_self_left]
-      rw [hm, ← Int.natCast_emod]; omega
-    have hRidx : ((i + 1) % (L : Int)).toNat = (idx + 1) % L := by
-      have hm : (i + 1) % (L : Int) = ((idx + 1 : Nat) : Int) % (L : Int) := by
-        have h1 : i = (L : Int) * (i / (L : Int)) + (idx : Int) := by
-          have := Int.emod_def i (L : Int)
-          have hnn : 0 ≤ i % (L : Int) := Int.emod_nonneg i (by omega)
-          omega
-        rw [h1, show (L : Int) * (i / (L : Int)) + (idx : Int) + 1 =
-            ((idx + 1 : Nat) : Int) + (L : Int) * (i / (L : Int)) by omega,
-            Int.add_mul_emod_self_left]
-      rw [hm, ← Int.natCast_emod]; omega
-    rw [hLidx, hRidx]
-
-private def winRingAux (L mask i : Nat) : Nat → Nat → Nat
-  | _, 0 => 0
-  | j, n + 1 => bitCons (mask.testBit ((i + j) % L)) (winRingAux L mask i (j + 1) n)
-
-private def winRing (L w mask i : Nat) : Nat := winRingAux L mask i 0 w
-
-private theorem winRingAux_eq (L mask i j n : Nat) :
-    winRingAux L mask i j n = packBitsFrom j n (fun q => mask.testBit ((i + q) % L)) := by
-  induction n generalizing j with
-  | zero => rfl
-  | succ n ih => simp [winRingAux, packBitsFrom, ih]
-
-private def obsRingAux (L w tt mask : Nat) : Nat → Nat → Nat
-  | _, 0 => 0
-  | i, n + 1 => bitCons (tt.testBit (winRing L w mask i)) (obsRingAux L w tt mask (i + 1) n)
-
-private def obsRing (L w tt mask : Nat) : Nat := obsRingAux L w tt mask 0 L
-
-private theorem obsRingAux_eq (L w tt mask i n : Nat) :
-    obsRingAux L w tt mask i n = packBitsFrom i n (fun q => tt.testBit (winRing L w mask q)) := by
-  induction n generalizing i with
-  | zero => rfl
-  | succ n ih => simp [obsRingAux, packBitsFrom, ih]
-
-private theorem obsRing_testBit {L w : Nat} (_hL : 0 < L) (Phi : (Fin w → Bool) → Bool)
-    (mask i : Nat) (hi : i < L) :
-    (obsRing L w (packRule w Phi) mask).testBit i =
-      Phi (fun j => (strip (ringCfg L mask) (i : Int) w).getD j.val false) := by
-  rw [obsRing, obsRingAux_eq, packBitsFrom_testBit 0 L _ i hi, Nat.zero_add]
-  have hlt : winRing L w mask i < 2 ^ w := by
-    rw [winRing, winRingAux_eq]; exact packBitsFrom_lt 0 w _
-  rw [testBit_packRule_of_lt Phi _ hlt]
-  congr 1; funext j
-  rw [winRing, winRingAux_eq, packBitsFrom_testBit 0 w _ j.val j.isLt, Nat.zero_add]
-  have hlen : j.val < (strip (ringCfg L mask) (i : Int) w).length := by
-    rw [length_strip]; exact j.isLt
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen, Option.getD_some,
-      get_strip (ringCfg L mask) (i : Int) w j.val hlen]
-  unfold ringCfg
-  have hm : ((i : Int) + (j.val : Int)) % (L : Int) = (((i + j.val) % L : Nat) : Int) := by
-    rw [show (i : Int) + (j.val : Int) = ((i + j.val : Nat) : Int) by omega, Int.natCast_emod]
-  rw [hm]; rfl
 
 private theorem stepRingBit_lt (L mask : Nat) :
     stepRingBit L ((1 <<< L) - 1) mask < 2 ^ L := by
@@ -2236,20 +1973,6 @@ private theorem obsRingBit_eq_obsRing (L tt mask : Nat) (hL : 4 ≤ L) (hm : mas
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hlt_lhs hge),
         Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (packBitsFrom_lt 0 L _) hge)]
 
-private def checkOrbitSteps (L w tt : Nat) : Nat → Nat → Nat → Bool
-  | 0, _, _ => true
-  | n + 1, cx, cy =>
-    let nx := stepRing L cx
-    let ny := stepRing L cy
-    (obsRing L w tt nx != obsRing L w tt ny) && checkOrbitSteps L w tt n nx ny
-
-private def checkOrbit (L w tt xMask yMask pre per : Nat) : Bool :=
-  (1 ≤ pre) && (1 ≤ per) &&
-  (obsRing L w tt xMask == obsRing L w tt yMask) &&
-  checkOrbitSteps L w tt (pre + per - 1) xMask yMask &&
-  (iterStepRing L (pre + per) xMask == iterStepRing L pre xMask) &&
-  (iterStepRing L (pre + per) yMask == iterStepRing L pre yMask)
-
 private theorem walkOrbitPer_spec (L tt px py rem cx cy : Nat)
     (hL : 4 ≤ L) (hx : cx < 2 ^ L) (hy : cy < 2 ^ L)
     (h : walkOrbitPer L ((1 <<< L) - 1) tt px py rem cx cy = true) :
@@ -2331,176 +2054,7 @@ private theorem checkOrbit_of_fast {L tt xMask yMask pre per : Nat}
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   exact ⟨⟨⟨⟨⟨hpre, hper⟩, hobs0⟩, hst⟩, hix⟩, hiy⟩
 
-private theorem checkOrbitSteps_spec (L w tt n cx cy : Nat)
-    (h : checkOrbitSteps L w tt n cx cy = true) (s : Nat) (hs1 : 1 ≤ s) (hs2 : s ≤ n) :
-    obsRing L w tt (iterStepRing L s cx) ≠ obsRing L w tt (iterStepRing L s cy) := by
-  induction n generalizing s cx cy with
-  | zero => omega
-  | succ n ih =>
-    unfold checkOrbitSteps at h; simp only [Bool.and_eq_true] at h
-    cases s with
-    | zero => omega
-    | succ s' =>
-      cases s' with
-      | zero => exact bne_iff_ne.mp h.1
-      | succ s'' =>
-        rw [iterStepRing_succ_left L (s'' + 1) cx, iterStepRing_succ_left L (s'' + 1) cy]
-        exact ih (stepRing L cx) (stepRing L cy) h.2 (s'' + 1) (by omega) (by omega)
-
-private theorem iterStepRing_reduce (L pre per k m : Nat) (_hper : 1 ≤ per)
-    (hcyc : iterStepRing L (pre + per) m = iterStepRing L pre m) :
-    iterStepRing L k m = iterStepRing L (if k < pre then k else pre + (k - pre) % per) m := by
-  have hmul : ∀ q, iterStepRing L (pre + q * per) m = iterStepRing L pre m := by
-    intro q; induction q with
-    | zero => simp
-    | succ q ih =>
-      rw [show pre + (q + 1) * per = per + (pre + q * per) by rw [Nat.succ_mul]; omega,
-          iterStepRing_add, ih, ← iterStepRing_add, show per + pre = pre + per by omega, hcyc]
-  by_cases hlt : k < pre
-  · simp [hlt]
-  · simp only [hlt, ↓reduceIte]
-    have hdecomp : k = (k - pre) % per + (pre + ((k - pre) / per) * per) := by
-      have hdm := Nat.div_add_mod (k - pre) per
-      rw [Nat.mul_comm] at hdm; omega
-    calc iterStepRing L k m
-        = iterStepRing L ((k - pre) % per + (pre + ((k - pre) / per) * per)) m :=
-            congrArg (fun t => iterStepRing L t m) hdecomp
-      _ = iterStepRing L ((k - pre) % per) (iterStepRing L (pre + ((k - pre) / per) * per) m) :=
-            iterStepRing_add _ _ _ _
-      _ = iterStepRing L ((k - pre) % per) (iterStepRing L pre m) := by rw [hmul]
-      _ = iterStepRing L ((k - pre) % per + pre) m := (iterStepRing_add _ _ _ _).symm
-      _ = iterStepRing L (pre + (k - pre) % per) m := by rw [Nat.add_comm]
-
-private theorem checkOrbit_refutes_exact {L w k : Nat} {d : Int}
-    (hL : 0 < L) (hk : 1 ≤ k) (Phi : (Fin w → Bool) → Bool)
-    (xMask yMask pre per : Nat)
-    (hChk : checkOrbit L w (packRule w Phi) xMask yMask pre per = true) :
-    ¬ Exact 1 w k d (fun l => Phi (fun j => l.getD j.val false)) := by
-  intro hEx
-  unfold checkOrbit at hChk
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hChk
-  rcases hChk with ⟨⟨⟨⟨⟨hpre, hper⟩, hobs0⟩, hsteps⟩, hcx⟩, hcy⟩
-  let P : List Bool → Bool := fun l => Phi (fun j => l.getD j.val false)
-  have hSame0 : Same 1 w P (ringCfg L xMask) (ringCfg L yMask) := by
-    intro p
-    have hperCfg : ∀ (m : Nat) (q : Int),
-        strip (ringCfg L m) q w = strip (ringCfg L m) (((q % (L : Int)).toNat : Nat) : Int) w := by
-      intro m q
-      apply List.ext_getElem
-      · rw [length_strip, length_strip]
-      · intro j _ _
-        rw [get_strip, get_strip]; unfold ringCfg; congr 1
-        have h1 := Int.emod_def q (L : Int)
-        have hnn : 0 ≤ q % (L : Int) := Int.emod_nonneg q (by omega)
-        have h2 : q + (j : Int) =
-            ((((q % (L : Int)).toNat : Nat) : Int) + (j : Int)) + (L : Int) * (q / (L : Int)) := by omega
-        rw [h2, Int.add_mul_emod_self_left]
-    rw [show p * ((1 : Nat) : Int) = p by omega, hperCfg xMask p, hperCfg yMask p]
-    let i : Nat := (p % (L : Int)).toNat
-    have hi : i < L := by
-      have h1 : 0 ≤ p % (L : Int) := Int.emod_nonneg p (by omega)
-      have h2 : p % (L : Int) < (L : Int) := Int.emod_lt_of_pos p (by omega)
-      omega
-    dsimp only [P]
-    rw [← obsRing_testBit hL Phi xMask i hi, ← obsRing_testBit hL Phi yMask i hi, hobs0]
-  have hSameK := hEx (ringCfg L xMask) (ringCfg L yMask) hSame0
-  have hObsK : obsRing L w (packRule w Phi) (iterStepRing L k xMask) =
-      obsRing L w (packRule w Phi) (iterStepRing L k yMask) := by
-    rw [obsRing, obsRing, obsRingAux_eq, obsRingAux_eq]
-    apply Nat.eq_of_testBit_eq; intro i
-    by_cases hi : i < L
-    · have e1 := obsRing_testBit hL Phi (iterStepRing L k xMask) i hi
-      have e2 := obsRing_testBit hL Phi (iterStepRing L k yMask) i hi
-      rw [obsRing, obsRingAux_eq] at e1 e2
-      rw [e1, e2]
-      have hk_eq := hSameK ((i : Int) - d)
-      unfold jump at hk_eq
-      rw [show ((i : Int) - d) * ((1 : Nat) : Int) = (i : Int) - d by omega,
-          strip_shift, strip_shift, show (i : Int) - d + d = (i : Int) by omega,
-          evol_ringCfg L hL xMask k, evol_ringCfg L hL yMask k] at hk_eq
-      exact hk_eq
-    · have hge : 2 ^ L ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) (by omega)
-      rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (packBitsFrom_lt 0 L _) hge),
-          Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (packBitsFrom_lt 0 L _) hge)]
-  let r := if k < pre then k else pre + (k - pre) % per
-  have hr1 : 1 ≤ r := by dsimp only [r]; split <;> omega
-  have hr2 : r ≤ pre + per - 1 := by
-    dsimp only [r]; split
-    · omega
-    · have := Nat.mod_lt (k - pre) hper; omega
-  have hne := checkOrbitSteps_spec L w (packRule w Phi) (pre + per - 1) xMask yMask hsteps r hr1 hr2
-  rw [iterStepRing_reduce L pre per k xMask hper hcx,
-      iterStepRing_reduce L pre per k yMask hper hcy] at hObsK
-  exact hne hObsK
-
 /-! ### Uniform cylinder balance and width-5 degree/negation/conjugation reductions -/
-
-private def matchObs : Nat → Nat → Nat → Nat → Nat → Bool
-  | 0, _, _, _, _ => true
-  | j + 1, maskW, tt, u, v =>
-      Bool.not (Bool.xor (tt.testBit (Nat.land u maskW)) (v.testBit 0)) &&
-      matchObs j maskW tt (Nat.shiftRight u 1) (Nat.shiftRight v 1)
-
-private def countPre (m maskW tt v : Nat) : Nat → Nat
-  | 0 => 0
-  | u + 1 => (cond (matchObs m maskW tt u v) 1 0) + countPre m maskW tt v u
-
-private theorem countPre_eq_cntRange (m maskW tt v N : Nat) :
-    countPre m maskW tt v N = cntRange (fun u => matchObs m maskW tt u v) N := by
-  induction N with
-  | zero => rfl
-  | succ N ih => simp [countPre, cntRange, ih]
-
-private theorem obsFrom_eq_matchObs (Phi : (Fin 5 → Bool) → Bool)
-    (u0 : List Bool) (k r u v : Nat)
-    (hbits : ∀ j : Nat, j < r + 4 → u0.getD (k + j) false = u.testBit j) :
-    (((List.range r).map fun i : Nat =>
-        Phi (fun j => (strip (place 0 u0) ((k + i : Nat) : Int) 5).getD j.val false)) ==
-      unpackBoolList r v) =
-    matchObs r 31 (packRule 5 Phi) u v := by
-  induction r generalizing k u v with
-  | zero => rfl
-  | succ r ih =>
-    rw [List.range_succ_eq_map, List.map_cons, List.map_map, unpackBoolList, matchObs]
-    have hhead : Phi (fun j => (strip (place 0 u0) ((k + 0 : Nat) : Int) 5).getD j.val false) =
-        (packRule 5 Phi).testBit (Nat.land u 31) := by
-      change _ = (packRule 5 Phi).testBit (u &&& (2 ^ 5 - 1))
-      rw [Nat.and_two_pow_sub_one_eq_mod, Nat.add_zero, testBit_packRule Phi u]
-      congr 1; funext j
-      have hlen : j.val < (strip (place 0 u0) (k : Int) 5).length := by
-        rw [length_strip]; exact j.isLt
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen, Option.getD_some,
-          get_strip (place 0 u0) (k : Int) 5 j.val hlen]
-      unfold place Rule30OverlappingFactors.replaceTail
-      have hnn : ¬ ((k : Int) + (j.val : Int) < ((0 : Nat) : Int)) := by omega
-      rw [ite_eq_right hnn,
-          show ((k : Int) + (j.val : Int) - (0 : Nat)).toNat = k + j.val by omega,
-          ← List.getD_eq_getElem?_getD]
-      exact hbits j.val (by omega)
-    have htail :
-        List.map ((fun i : Nat =>
-            Phi (fun j => (strip (place 0 u0) ((k + i : Nat) : Int) 5).getD j.val false)) ∘ Nat.succ)
-          (List.range r) =
-        (List.range r).map fun i : Nat =>
-            Phi (fun j => (strip (place 0 u0) ((k + 1 + i : Nat) : Int) 5).getD j.val false) := by
-      apply List.map_congr_left; intro i _; dsimp only [Function.comp_apply]
-      congr 1; funext j; congr 2; omega
-    have hih := ih (k + 1) (Nat.shiftRight u 1) (Nat.shiftRight v 1) (fun j hj => by
-      change u0.getD (k + 1 + j) false = (u >>> 1).testBit j
-      rw [Nat.testBit_shiftRight, show k + 1 + j = k + (j + 1) by omega,
-          show 1 + j = j + 1 by omega]
-      exact hbits (j + 1) (by omega))
-    have hv0 : (v % 2 == 1) = v.testBit 0 := by
-      rw [Nat.testBit_zero]
-      by_cases h : v % 2 = 1 <;> simp [h, beq_false_of_ne]
-    have hvd : v / 2 = Nat.shiftRight v 1 := by
-      change v / 2 = v >>> 1; rw [Nat.shiftRight_eq_div_pow, Nat.pow_one]
-    have hbeq : ∀ a b : Bool, (a == b) = Bool.not (Bool.xor a b) := by
-      intro a b; cases a <;> cases b <;> rfl
-    change ((Phi (fun j => (strip (place 0 u0) ((k + 0 : Nat) : Int) 5).getD j.val false) == (v % 2 == 1)) &&
-            ((List.map ((fun i : Nat => Phi (fun j => (strip (place 0 u0) ((k + i : Nat) : Int) 5).getD j.val false)) ∘ Nat.succ) (List.range r)) ==
-              unpackBoolList r (v / 2))) = _
-    rw [hhead, htail, hv0, hvd, hih, hbeq]
 
 private theorem countPre_five_of_exact {k m v : Nat} {d : Int} (Phi : (Fin 5 → Bool) → Bool)
     (hk : 1 ≤ k) (hMS : MinimalSpan (by omega : 1 ≤ 5) Phi)
@@ -2548,8 +2102,10 @@ private theorem countPre_five_of_exact {k m v : Nat} {d : Int} (Phi : (Fin 5 →
             simp [unpackBoolList, show (1 + 2 * u) % 2 = 1 by omega, show (1 + 2 * u) / 2 = u by omega]]
     rw [hfilt (m + 4)]
     apply cntRange_congr; intro u _
-    have h := obsFrom_eq_matchObs Phi (unpackBoolList (m + 4) u) 0 m u v (fun j hj => by
-      rw [Nat.zero_add, unpackBoolList_getD]; simp [hj])
+    have h := obsFrom_eq_matchObs 5 Phi (unpackBoolList (m + 4) u) 0 m u v (fun j hj => by
+      rw [Nat.zero_add, unpackBoolList_getD]; simp only [show j < m + 4 by omega, ↓reduceIte])
+    have h31 : (2 : Nat) ^ 5 - 1 = 31 := by decide
+    rw [h31] at h
     simpa [obsWord, P] using h.symm
   rw [countPre_eq_cntRange, hcnt, hfc]
 
@@ -2610,49 +2166,6 @@ private theorem deriv_zero_subcube4 (Phi : (Fin 5 → Bool) → Bool)
                             (Phi (flipAtFin 5 c3 (flipAtFin 5 c2 (flipAtFin 5 c1 (flipAtFin 5 c0 u)))))))) = false at h0
   simp only [← heval, hflip] at h0
   simpa only [Bool.xor_assoc] using h0
-
-private theorem negRule_properties {w k : Nat} {d : Int} (hw : 1 ≤ w)
-    (Phi : (Fin w → Bool) → Bool) :
-    let Phi' : (Fin w → Bool) → Bool := fun u => !(Phi u)
-    (MinimalSpan hw Phi' ↔ MinimalSpan hw Phi) ∧
-    (IsLeftPermutive w Phi' ↔ IsLeftPermutive w Phi) ∧
-    (IsRightPermutive w Phi' ↔ IsRightPermutive w Phi) ∧
-    (Exact 1 w k d (fun l => Phi' (fun j => l.getD j.val false)) ↔
-      Exact 1 w k d (fun l => Phi (fun j => l.getD j.val false))) ∧
-    (HasDegreeAtMost 3 w Phi' ↔ HasDegreeAtMost 3 w Phi) := by
-  intro Phi'
-  have hnb : ∀ a b : Bool, ((!a) ≠ (!b)) ↔ (a ≠ b) := by intro a b; cases a <;> cases b <;> decide
-  have hbe : ∀ a b : Bool, ((!a) = (!b)) ↔ (a = b) := by intro a b; cases a <;> cases b <;> decide
-  have hiter_not : ∀ (coords : List (Fin w)) (u : Fin w → Bool),
-      coords ≠ [] → iterBoolDeriv w coords Phi' u = iterBoolDeriv w coords Phi u := by
-    intro coords u hne
-    induction coords generalizing u with
-    | nil => exact False.elim (hne rfl)
-    | cons i is ih =>
-      cases is with
-      | nil =>
-        change xor (!(Phi u)) (!(Phi (flipAtFin w i u))) = xor (Phi u) (Phi (flipAtFin w i u))
-        cases Phi u <;> cases Phi (flipAtFin w i u) <;> rfl
-      | cons j js =>
-        change xor (iterBoolDeriv w (j :: js) Phi' u)
-                   (iterBoolDeriv w (j :: js) Phi' (flipAtFin w i u)) = _
-        rw [ih u (by simp), ih (flipAtFin w i u) (by simp)]; rfl
-  refine ⟨⟨fun ⟨⟨u1, u2, h1, hne⟩, ⟨v1, v2, h2, hne2⟩⟩ =>
-             ⟨⟨u1, u2, h1, (hnb _ _).mp hne⟩, ⟨v1, v2, h2, (hnb _ _).mp hne2⟩⟩,
-           fun ⟨⟨u1, u2, h1, hne⟩, ⟨v1, v2, h2, hne2⟩⟩ =>
-             ⟨⟨u1, u2, h1, (hnb _ _).mpr hne⟩, ⟨v1, v2, h2, (hnb _ _).mpr hne2⟩⟩⟩,
-          ⟨fun ⟨h, hlp⟩ => ⟨h, fun u1 u2 h1 h2 => (hnb _ _).mp (hlp u1 u2 h1 h2)⟩,
-           fun ⟨h, hlp⟩ => ⟨h, fun u1 u2 h1 h2 => (hnb _ _).mpr (hlp u1 u2 h1 h2)⟩⟩,
-          ⟨fun ⟨h, hrp⟩ => ⟨h, fun u1 u2 h1 h2 => (hnb _ _).mp (hrp u1 u2 h1 h2)⟩,
-           fun ⟨h, hrp⟩ => ⟨h, fun u1 u2 h1 h2 => (hnb _ _).mpr (hrp u1 u2 h1 h2)⟩⟩,
-          ⟨fun hEx x y hSame i => (hbe _ _).mp (hEx x y (fun q => (hbe _ _).mpr (hSame q)) i),
-           fun hEx x y hSame i => congrArg Bool.not (hEx x y (fun q => Bool.not_inj (hSame q)) i)⟩,
-          ⟨fun hDeg coords hd hlen u => by
-             rw [← hiter_not coords u (by intro h; rw [h] at hlen; simp at hlen)]
-             exact hDeg coords hd hlen u,
-           fun hDeg coords hd hlen u => by
-             rw [hiter_not coords u (by intro h; rw [h] at hlen; simp at hlen)]
-             exact hDeg coords hd hlen u⟩⟩
 
 private theorem testBit_two_pow_sub_one_sub (n w j : Nat) (hw : w < 2 ^ n) (hj : j < n) :
     (2 ^ n - 1 - w).testBit j = !(w.testBit j) := by
@@ -3739,7 +3252,6 @@ private theorem stretchEv16_testBit {x i : Nat} (hi : i < 32) :
           Nat.testBit_shiftRight]; congr 1; omega
     · simp only [hm, show ¬ ((i - 16) % 2 = 0) by omega, ↓reduceIte]
 
-
 private theorem popByte_all :
     (List.range 256).all (fun b => popByte b == cntRange (fun u => b.testBit u) 8) = true := by
   decide +kernel
@@ -3747,13 +3259,6 @@ private theorem popByte_all :
 private theorem popByte_eq {b : Nat} (hb : b < 256) :
     popByte b = cntRange (fun u => b.testBit u) 8 :=
   beq_iff_eq.mp (List.all_eq_true.mp popByte_all b (List.mem_range.mpr hb))
-
-private theorem cntRange_split_add (p : Nat → Bool) (a b : Nat) :
-    cntRange p (a + b) = cntRange p a + cntRange (fun u => p (a + u)) b := by
-  induction b with
-  | zero => simp [cntRange]
-  | succ b ih =>
-    rw [show a + (b + 1) = (a + b) + 1 by omega, cntRange, cntRange, ih]; omega
 
 private theorem pop32_eq (w : Nat) : pop32 w = cntRange (fun u => w.testBit u) 32 := by
   have hp : ∀ k, popByte ((w >>> (8 * k)) &&& 0xff) = cntRange (fun u => w.testBit (8 * k + u)) 8 := by
@@ -3763,9 +3268,9 @@ private theorem pop32_eq (w : Nat) : pop32 w = cntRange (fun u => w.testBit u) 3
     rw [testBit_and_pow_sub_one, decide_eq_true hu, Bool.true_and, Nat.testBit_shiftRight]
   unfold pop32
   rw [show w &&& 0xff = (w >>> 0) &&& 0xff by simp, hp 0, hp 1, hp 2, hp 3]
-  have h1 := cntRange_split_add (fun u => w.testBit u) 8 8
-  have h2 := cntRange_split_add (fun u => w.testBit u) 16 8
-  have h3 := cntRange_split_add (fun u => w.testBit u) 24 8
+  have h1 := cntRange_add (fun u => w.testBit u) 8 8
+  have h2 := cntRange_add (fun u => w.testBit u) 16 8
+  have h3 := cntRange_add (fun u => w.testBit u) 24 8
   simp only [Nat.mul_zero, Nat.zero_add, Nat.mul_one,
              show (8 * 2 : Nat) = 16 by decide, show (8 * 3 : Nat) = 24 by decide]
   rw [show (32 : Nat) = 24 + 8 by decide, h3, show (24 : Nat) = 16 + 8 by decide, h2,
@@ -3779,9 +3284,9 @@ private theorem pop128_eq (w : Nat) : pop128 w = cntRange (fun u => w.testBit u)
         decide_eq_true hu, Bool.true_and, Nat.testBit_shiftRight]
   unfold pop128
   rw [show w &&& 0xffffffff = (w >>> 0) &&& 0xffffffff by simp, hp 0, hp 1, hp 2, hp 3]
-  have h1 := cntRange_split_add (fun u => w.testBit u) 32 32
-  have h2 := cntRange_split_add (fun u => w.testBit u) 64 32
-  have h3 := cntRange_split_add (fun u => w.testBit u) 96 32
+  have h1 := cntRange_add (fun u => w.testBit u) 32 32
+  have h2 := cntRange_add (fun u => w.testBit u) 64 32
+  have h3 := cntRange_add (fun u => w.testBit u) 96 32
   simp only [Nat.mul_zero, Nat.zero_add, Nat.mul_one,
              show (32 * 2 : Nat) = 64 by decide, show (32 * 3 : Nat) = 96 by decide]
   rw [show (128 : Nat) = 96 + 32 by decide, h3, show (96 : Nat) = 64 + 32 by decide, h2,
@@ -3797,7 +3302,7 @@ private theorem pop256_eq (w : Nat) : pop256 w = cntRange (fun u => w.testBit u)
   unfold pop256
   rw [show w &&& 0xffffffffffffffffffffffffffffffff =
         (w >>> 0) &&& 0xffffffffffffffffffffffffffffffff by simp, hp 0, hp 1]
-  have h1 := cntRange_split_add (fun u => w.testBit u) 128 128
+  have h1 := cntRange_add (fun u => w.testBit u) 128 128
   simp only [Nat.mul_zero, Nat.zero_add, Nat.mul_one]
   rw [show (256 : Nat) = 128 + 128 by decide, h1]
 
@@ -4035,6 +3540,7 @@ private theorem badB4SWAR_sound {tt v : Nat} (htt : tt < 2 ^ 32) (_hv : v < 16)
   rw [hcnt_eq] at h
   exact bne_iff_ne.mp h
 
+set_option exponentiation.threshold 20000 in
 private theorem all14_testBit {idx : Nat} (hidx : idx < 16384) : all14.testBit idx = true := by
   unfold all14; rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
   exact decide_eq_true hidx
@@ -5335,7 +4841,7 @@ theorem width_five_nonpermutive_cubic_not_exact
       have hSame : Same 1 5 (fun l => Psi (fun j => l.getD j.val false)) x y := by
         intro q
         have h := congrFun hEq q
-        rw [piB_one_eq_ruleList Psi x q, piB_one_eq_ruleList Psi y q] at h
+        rw [← piB_one_eq_ruleList Psi x q, ← piB_one_eq_ruleList Psi y q] at h
         simpa [show q * ((1 : Nat) : Int) = q by omega] using h
       exact Rule30OverlappingFactors.left_closing (by omega) (by omega) hExp
         (nonconstant_of_minimalSpan (by omega) Psi hMSp) hSame b hb
@@ -5390,8 +4896,15 @@ theorem width_five_nonpermutive_cubic_not_exact
         exact checkRefWit_refutes_exact hk Psi hMSp w2 hw2 hExp
   cases h0 : Phi (fun _ => false)
   · exact hEven Phi h0 hMS hDeg hNotLP hNotRP
-  · have ⟨hm, hl, hr, he, hd⟩ := negRule_properties (k := k) (d := d) (by omega) Phi
-    have hno := hEven (fun u => !(Phi u)) (by simp [h0]) (hm.mpr hMS) (hd.mpr hDeg)
+  · have ⟨hm, hl, hr, he⟩ := negRule_properties (k := k) (d := d) (by omega) Phi
+    have hd' : HasDegreeAtMost 3 5 (fun u => !(Phi u)) := by
+      intro coords hdist hlen u
+      have hne : coords ≠ [] := by intro hc; rw [hc] at hlen; simp at hlen
+      have hnot : (fun v : Fin 5 → Bool => !(Phi v)) = (fun v => xor (Phi v) true) := by
+        funext v; cases Phi v <;> rfl
+      rw [hnot, Rule30CubicFactors.iterBoolDeriv_xor_const 5 coords hne Phi true u]
+      exact hDeg coords hdist hlen u
+    have hno := hEven (fun u => !(Phi u)) (by simp [h0]) (hm.mpr hMS) hd'
       (fun h => hNotLP (hl.mp h)) (fun h => hNotRP (hr.mp h))
     intro hEx; exact hno (he.mpr hEx)
 

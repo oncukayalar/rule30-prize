@@ -4,16 +4,14 @@ public import Ruliology.CellularAutomata.Rule30Certificates.OrderSevenWalshDual
 public import Ruliology.CellularAutomata.Rule30OrderSixWalsh
 
 /-!
-# Order-7 minimum-width Walsh duals, arbitrary-offset bounds, and exact zero-column classification
+# Arbitrary-offset Walsh coboundary obstructions and exact zero-column classification
 
-Extends `Rule30OrderSixWalsh` with four components using the certificates of
-`Rule30Certificates.OrderSevenWalshDual`. `Rule30Prize.Problem2` remains open.
+Extends `Rule30OrderSixWalsh` with four universal components using the seventeen interior dual
+certificates of `Rule30Certificates.OrderSevenWalshDual`. `Rule30Prize.Problem2` remains open.
 
-- Spectral Farkas-Parseval engine and packed adjoint verification: soundness of lane-parallel
-  unsigned `Nat` adjoint checks yields `no_coboundary_le_width_of_spectral_dual`, proving that no
-  nonzero-scale one-step coboundary with potential width at most `12` annihilates all Walsh
-  coefficients below order `7` (`no_order_seven_coboundary_width_le_twelve` and its west-shifted
-  companion `no_west_shifted_order_seven_coboundary_width_le_twelve`).
+- Spectral Farkas-Parseval reduction (`no_coboundary_le_width_of_spectral_dual`): lifts a spectral
+  dual witness at width `m0` to exclude nonzero-scale one-step coboundaries at every width
+  `m ≤ m0`.
 - Arbitrary spatial offset impossibility: algebraic edge proofs exclude all offsets outside or at
   the right edge (`no_shifted_coboundary_outside_or_right_edge`) and at the penultimate edge for
   orders `d ≥ 3` (`no_shifted_coboundary_penultimate_edge`), combining with the seventeen interior
@@ -43,601 +41,13 @@ open Rule30FixedWalsh (spin)
 open Rule30OneStepWalshBarriers
 open Rule30OrderSixWalsh
 
-/-! ## 1. Packed adjoint soundness and spectral Farkas-Parseval engine -/
-
-private def lanePow (lb w : Nat) : Nat :=
-  2 ^ (lb * 2 ^ w)
-
-private theorem lanePow_zero (lb : Nat) : lanePow lb 0 = 2 ^ lb := by
-  simp [lanePow]
-
-private theorem lanePow_succ (lb w : Nat) : lanePow lb (w + 1) = lanePow lb w * lanePow lb w := by
-  unfold lanePow
-  rw [← Nat.pow_add]
-  congr 1
-  rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add]
-
-private theorem lanePow_pos (lb w : Nat) : 0 < lanePow lb w := by
-  unfold lanePow
-  exact Nat.pow_pos (by decide : 0 < 2)
-
-private theorem shiftLeft_lane_eq (lb w : Nat) : 1 <<< (lb * (1 <<< w)) = lanePow lb w := by
-  simp only [Nat.shiftLeft_eq, Nat.one_mul, lanePow]
-
-private theorem dMod0_eq_lanePow0 : dMod0 = lanePow dLaneBits 0 := by
-  rw [lanePow_zero]
-  decide
-
-private def repOne (lb : Nat) : Nat → Nat
-  | 0 => 1
-  | w + 1 =>
-    let r := repOne lb w
-    r + r * lanePow lb w
-
-private theorem dRep_step {w r s : Nat} (hr : r = repOne dLaneBits w)
-    (hs : s = dLaneBits * (1 <<< w)) :
-    r + (r <<< s) = repOne dLaneBits (w + 1) := by
-  rw [hr, hs, repOne, Nat.shiftLeft_eq]
-  congr 1
-  congr 1
-  rw [Nat.shiftLeft_eq, Nat.one_mul, lanePow]
-
-private theorem dRep0_eq : dRep0 = repOne dLaneBits 0 := rfl
-private theorem dRep1_eq : dRep1 = repOne dLaneBits 1 := by
-  unfold dRep1; exact dRep_step dRep0_eq (by decide)
-private theorem dRep2_eq : dRep2 = repOne dLaneBits 2 := by
-  unfold dRep2; exact dRep_step dRep1_eq (by decide)
-private theorem dRep3_eq : dRep3 = repOne dLaneBits 3 := by
-  unfold dRep3; exact dRep_step dRep2_eq (by decide)
-private theorem dRep4_eq : dRep4 = repOne dLaneBits 4 := by
-  unfold dRep4; exact dRep_step dRep3_eq (by decide)
-private theorem dRep5_eq : dRep5 = repOne dLaneBits 5 := by
-  unfold dRep5; exact dRep_step dRep4_eq (by decide)
-private theorem dRep6_eq : dRep6 = repOne dLaneBits 6 := by
-  unfold dRep6; exact dRep_step dRep5_eq (by decide)
-private theorem dRep7_eq : dRep7 = repOne dLaneBits 7 := by
-  unfold dRep7; exact dRep_step dRep6_eq (by decide)
-private theorem dRep8_eq : dRep8 = repOne dLaneBits 8 := by
-  unfold dRep8; exact dRep_step dRep7_eq (by decide)
-private theorem dRep9_eq : dRep9 = repOne dLaneBits 9 := by
-  unfold dRep9; exact dRep_step dRep8_eq (by decide)
-private theorem dRep10_eq : dRep10 = repOne dLaneBits 10 := by
-  unfold dRep10; exact dRep_step dRep9_eq (by decide)
-private theorem dRep11_eq : dRep11 = repOne dLaneBits 11 := by
-  unfold dRep11; exact dRep_step dRep10_eq (by decide)
-private theorem dRep12_eq : dRep12 = repOne dLaneBits 12 := by
-  unfold dRep12; exact dRep_step dRep11_eq (by decide)
-private theorem dRep13_eq : dRep13 = repOne dLaneBits 13 := by
-  unfold dRep13; exact dRep_step dRep12_eq (by decide)
-
-private theorem dRepAt_eq_repOne {w : Nat} (hw : w ≤ 13) : dRepAt w = repOne dLaneBits w := by
-  match w with
-  | 0 => exact dRep0_eq
-  | 1 => exact dRep1_eq
-  | 2 => exact dRep2_eq
-  | 3 => exact dRep3_eq
-  | 4 => exact dRep4_eq
-  | 5 => exact dRep5_eq
-  | 6 => exact dRep6_eq
-  | 7 => exact dRep7_eq
-  | 8 => exact dRep8_eq
-  | 9 => exact dRep9_eq
-  | 10 => exact dRep10_eq
-  | 11 => exact dRep11_eq
-  | 12 => exact dRep12_eq
-  | 13 => exact dRep13_eq
-  | n + 14 => omega
-
-private def AbsLt (B : Nat) : {w : Nat} → Vec w → Prop
-  | 0, .leaf z => -(B : Int) < z ∧ z < (B : Int)
-  | _ + 1, .node l r => AbsLt B l ∧ AbsLt B r
-
-private def NonnegLt (K : Nat) : {w : Nat} → Vec w → Prop
-  | 0, .leaf z => 0 ≤ z ∧ z < (K : Int)
-  | _ + 1, .node l r => NonnegLt K l ∧ NonnegLt K r
-
-private theorem absLt_of_min_max {w B : Nat} (v : Vec w)
-    (hmin : -(B : Int) < Vec.minVal v) (hmax : Vec.maxVal v < (B : Int)) : AbsLt B v := by
-  induction v with
-  | leaf z => exact ⟨hmin, hmax⟩
-  | node l r ihl ihr =>
-    simp only [Vec.minVal, Vec.maxVal] at hmin hmax
-    exact ⟨ihl (by omega) (by omega), ihr (by omega) (by omega)⟩
-
-private theorem absLt_add {w B1 B2 : Nat} {u v : Vec w}
-    (hu : AbsLt B1 u) (hv : AbsLt B2 v) : AbsLt (B1 + B2) (Vec.add u v) := by
-  induction w with
-  | zero => cases u; cases v; simp only [AbsLt, Vec.add] at hu hv ⊢; omega
-  | succ w ih => cases u; cases v; exact ⟨ih hu.1 hv.1, ih hu.2 hv.2⟩
-
-private theorem absLt_sub {w B1 B2 : Nat} {u v : Vec w}
-    (hu : AbsLt B1 u) (hv : AbsLt B2 v) : AbsLt (B1 + B2) (Vec.sub u v) := by
-  induction w with
-  | zero => cases u; cases v; simp only [AbsLt, Vec.sub] at hu hv ⊢; omega
-  | succ w ih => cases u; cases v; exact ⟨ih hu.1 hv.1, ih hu.2 hv.2⟩
-
-private theorem absLt_fwht {w B : Nat} {v : Vec w} (hv : AbsLt B v) :
-    AbsLt (B * 2 ^ w) (Vec.fwht v) := by
-  induction w with
-  | zero => cases v; simpa [Vec.fwht] using hv
-  | succ w ih =>
-    cases v with | node l r =>
-    have hpow : B * 2 ^ w + B * 2 ^ w = B * 2 ^ (w + 1) := by
-      rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add]
-    exact ⟨by simpa [hpow] using absLt_add (ih hv.1) (ih hv.2),
-           by simpa [hpow] using absLt_sub (ih hv.1) (ih hv.2)⟩
-
-private theorem nonnegLt_mono {w K1 K2 : Nat} {v : Vec w} (h : K1 ≤ K2) (hv : NonnegLt K1 v) :
-    NonnegLt K2 v := by
-  induction v with
-  | leaf z => simp only [NonnegLt] at hv ⊢; omega
-  | node _ _ ihl ihr => exact ⟨ihl hv.1, ihr hv.2⟩
-
-private theorem nonnegLt_add {w K1 K2 : Nat} {u v : Vec w}
-    (hu : NonnegLt K1 u) (hv : NonnegLt K2 v) : NonnegLt (K1 + K2) (Vec.add u v) := by
-  induction w with
-  | zero => cases u; cases v; simp only [NonnegLt, Vec.add] at hu hv ⊢; omega
-  | succ w ih => cases u; cases v; exact ⟨ih hu.1 hv.1, ih hu.2 hv.2⟩
-
-private theorem nonnegLt_add_const_of_absLt {w B : Nat} {v : Vec w} (hv : AbsLt B v) :
-    NonnegLt (2 * B) (Vec.add v (constVec w (B : Int))) := by
-  induction w with
-  | zero => cases v; simp only [AbsLt, Vec.add, constVec, NonnegLt] at hv ⊢; omega
-  | succ w ih => cases v; exact ⟨ih hv.1, ih hv.2⟩
-
-private def packBias (lb B : Nat) : {w : Nat} → Vec w → Nat
-  | 0, .leaf z => (z + (B : Int)).toNat
-  | w + 1, .node l r => packBias lb B l + packBias lb B r * lanePow lb w
-
-private def nonnegPack (lb : Nat) : {w : Nat} → Vec w → Nat
-  | 0, .leaf z => z.toNat
-  | w + 1, .node l r => nonnegPack lb l + nonnegPack lb r * lanePow lb w
-
-private theorem packBias_eq_nonnegPack {lb w B : Nat} {v : Vec w} :
-    packBias lb B v = nonnegPack lb (Vec.add v (constVec w (B : Int))) := by
-  induction w with
-  | zero => cases v; rfl
-  | succ w ih => cases v; simp [packBias, nonnegPack, Vec.add, constVec, ih]
-
-private theorem packBias_add {lb w B1 B2 : Nat} {u v : Vec w}
-    (hu : AbsLt B1 u) (hv : AbsLt B2 v) :
-    packBias lb (B1 + B2) (Vec.add u v) = packBias lb B1 u + packBias lb B2 v := by
-  induction w with
-  | zero => cases u; cases v; simp only [AbsLt, Vec.add, packBias] at hu hv ⊢; omega
-  | succ w ih =>
-    cases u; cases v
-    simp only [packBias, Vec.add, ih hu.1 hv.1, ih hu.2 hv.2, Nat.add_mul]
-    omega
-
-private theorem packBias_sub_eq {lb w B : Nat} {u v : Vec w}
-    (hu : AbsLt B u) (hv : AbsLt B v) :
-    packBias lb (B + B) (Vec.sub u v) + packBias lb B v =
-      packBias lb B u + (B + B) * repOne lb w := by
-  induction w with
-  | zero => cases u; cases v; simp only [AbsLt, Vec.sub, packBias, repOne] at hu hv ⊢; omega
-  | succ w ih =>
-    cases u; cases v
-    have ihl := ih hu.1 hv.1
-    have ihr := ih hu.2 hv.2
-    simp only [packBias, Vec.sub, repOne]
-    have hmul :
-        (packBias lb (B + B) _ + packBias lb B _) * lanePow lb w =
-          (packBias lb B _ + (B + B) * repOne lb w) * lanePow lb w :=
-      congrArg (· * lanePow lb w) ihr
-    rw [Nat.add_mul, Nat.add_mul] at hmul
-    rw [Nat.mul_add, ← Nat.mul_assoc]
-    omega
-
-private theorem dFwhtPacked_eq_packBias {w : Nat} (hw : w ≤ 14) (B : Nat) (v : Vec w)
-    (hv : AbsLt B v) :
-    dFwhtPacked B v = packBias dLaneBits (B * 2 ^ w) (Vec.fwht v) := by
-  induction w with
-  | zero => cases v; simp [dFwhtPacked, packBias, Vec.fwht]
-  | succ w ih =>
-    cases v with | node l r =>
-    have hfl_eq := ih (by omega) l hv.1
-    have hfr_eq := ih (by omega) r hv.2
-    have hfl_bd : AbsLt (B * 2 ^ w) (Vec.fwht l) := absLt_fwht hv.1
-    have hfr_bd : AbsLt (B * 2 ^ w) (Vec.fwht r) := absLt_fwht hv.2
-    have hpow : B * 2 ^ w + B * 2 ^ w = B * 2 ^ (w + 1) := by
-      rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add]
-    have hadd_eq : packBias dLaneBits (B * 2 ^ (w + 1)) (Vec.add (Vec.fwht l) (Vec.fwht r)) =
-        packBias dLaneBits (B * 2 ^ w) (Vec.fwht l) + packBias dLaneBits (B * 2 ^ w) (Vec.fwht r) := by
-      simpa [hpow] using packBias_add (lb := dLaneBits) hfl_bd hfr_bd
-    have hsub_rel := packBias_sub_eq (lb := dLaneBits) hfl_bd hfr_bd
-    rw [hpow] at hsub_rel
-    have hsub_eq : packBias dLaneBits (B * 2 ^ (w + 1)) (Vec.sub (Vec.fwht l) (Vec.fwht r)) =
-        (packBias dLaneBits (B * 2 ^ w) (Vec.fwht l) + (B * 2 ^ (w + 1)) * repOne dLaneBits w) -
-          packBias dLaneBits (B * 2 ^ w) (Vec.fwht r) := by
-      omega
-    simp only [dFwhtPacked, Vec.fwht, packBias]
-    rw [hfl_eq, hfr_eq, dRepAt_eq_repOne (by omega), Nat.shiftLeft_eq _ (dLaneBits * (1 <<< w))]
-    rw [show 2 ^ (dLaneBits * (1 <<< w)) = lanePow dLaneBits w by simp [Nat.shiftLeft_eq, lanePow]]
-    have hbw2 : (2 * B) <<< w = B * 2 ^ (w + 1) := by
-      rw [Nat.shiftLeft_eq, Nat.pow_succ, Nat.mul_two, Nat.two_mul, Nat.add_mul, Nat.mul_add]
-    rw [hbw2, hadd_eq, hsub_eq]
-
-private theorem nonnegPack_lt {lb w K : Nat} {v : Vec w}
-    (hv : NonnegLt K v) (hK : K ≤ lanePow lb 0) : nonnegPack lb v < lanePow lb w := by
-  induction w with
-  | zero => cases v; simp only [NonnegLt, nonnegPack] at hv ⊢; omega
-  | succ w ih =>
-    cases v with | node l r =>
-    have hl := ih hv.1
-    have hr := ih hv.2
-    rw [nonnegPack, lanePow_succ]
-    have h1 : nonnegPack lb l + nonnegPack lb r * lanePow lb w <
-        lanePow lb w + nonnegPack lb r * lanePow lb w := Nat.add_lt_add_right hl _
-    have h2 : lanePow lb w + nonnegPack lb r * lanePow lb w =
-        (nonnegPack lb r + 1) * lanePow lb w := by
-      rw [Nat.add_mul, Nat.one_mul, Nat.add_comm]
-    have h3 : (nonnegPack lb r + 1) * lanePow lb w ≤ lanePow lb w * lanePow lb w :=
-      Nat.mul_le_mul_right (lanePow lb w) hr
-    omega
-
-private theorem nonnegPack_split {lb w K : Nat} {l r : Vec w}
-    (hl : NonnegLt K l) (hK : K ≤ lanePow lb 0) :
-    (nonnegPack lb (.node l r)) % (1 <<< (lb * (1 <<< w))) = nonnegPack lb l ∧
-    (nonnegPack lb (.node l r)) >>> (lb * (1 <<< w)) = nonnegPack lb r := by
-  have hlt : nonnegPack lb l < lanePow lb w := nonnegPack_lt hl hK
-  rw [shiftLeft_lane_eq, Nat.shiftRight_eq_div_pow,
-    show 2 ^ (lb * (1 <<< w)) = lanePow lb w by simp [Nat.shiftLeft_eq, lanePow]]
-  simp only [nonnegPack]
-  exact ⟨by rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt],
-         by rw [Nat.add_mul_div_right _ _ (lanePow_pos lb w), Nat.div_eq_of_lt hlt, Nat.zero_add]⟩
-
-private theorem nonnegPack_inj {lb w K : Nat} {u v : Vec w}
-    (hu : NonnegLt K u) (hv : NonnegLt K v) (hK : K ≤ lanePow lb 0)
-    (heq : nonnegPack lb u = nonnegPack lb v) : u = v := by
-  induction w with
-  | zero =>
-    cases u with | leaf a =>
-    cases v with | leaf b =>
-    simp only [NonnegLt, nonnegPack] at hu hv heq
-    congr; omega
-  | succ w ih =>
-    cases u with | node ul ur =>
-    cases v with | node vl vr =>
-    have hsu := nonnegPack_split (r := ur) hu.1 hK
-    have hsv := nonnegPack_split (r := vr) hv.1 hK
-    have hlo : nonnegPack lb ul = nonnegPack lb vl := by rw [← hsu.1, ← hsv.1, heq]
-    have hhi : nonnegPack lb ur = nonnegPack lb vr := by rw [← hsu.2, ← hsv.2, heq]
-    rw [ih hu.1 hv.1 hlo, ih hu.2 hv.2 hhi]
-
-private theorem nonnegPack_add {lb w K1 K2 : Nat} {u v : Vec w}
-    (hu : NonnegLt K1 u) (hv : NonnegLt K2 v) :
-    nonnegPack lb (Vec.add u v) = nonnegPack lb u + nonnegPack lb v := by
-  induction w with
-  | zero => cases u; cases v; simp only [NonnegLt, Vec.add, nonnegPack] at hu hv ⊢; omega
-  | succ w ih =>
-    cases u; cases v
-    simp only [nonnegPack, Vec.add, ih hu.1 hv.1, ih hu.2 hv.2, Nat.add_mul]
-    omega
-
-private theorem nonnegLt_adjPadRight {w K : Nat} {u : Vec (w + 1)} (hu : NonnegLt K u) :
-    NonnegLt (2 * K) (adjPadRight u) := by
-  induction w with
-  | zero =>
-    cases u with | node l r =>
-    cases l; cases r
-    simp only [NonnegLt, adjPadRight] at hu ⊢; omega
-  | succ w ih =>
-    cases u with | node l r =>
-    exact ⟨ih hu.1, ih hu.2⟩
-
-private theorem adjPadRightPacked_eq {lb w K : Nat} {u : Vec (w + 1)}
-    (hu : NonnegLt K u) (hK : 2 * K ≤ lanePow lb 0) :
-    adjPadRightPacked lb w (nonnegPack lb u) = nonnegPack lb (adjPadRight u) := by
-  induction w with
-  | zero =>
-    cases u with | node l r =>
-    cases l with | leaf a =>
-    cases r with | leaf b =>
-    have hK1 : K ≤ lanePow lb 0 := by omega
-    have hsp := nonnegPack_split (lb := lb) (l := .leaf a) (r := .leaf b) hu.1 hK1
-    have hsh : lb * (1 <<< 0) = lb := by simp
-    rw [hsh] at hsp
-    simp only [adjPadRightPacked, adjPadRight]
-    rw [hsp.1, hsp.2]
-    simp only [NonnegLt] at hu
-    simp only [nonnegPack]
-    omega
-  | succ w ih =>
-    cases u with | node l r =>
-    have hK1 : K ≤ lanePow lb 0 := by omega
-    have hsp := nonnegPack_split (lb := lb) (l := l) (r := r) hu.1 hK1
-    simp only [adjPadRightPacked, adjPadRight]
-    rw [hsp.1, hsp.2, ih hu.1, ih hu.2, Nat.shiftLeft_eq]
-    rw [show 2 ^ (lb * (1 <<< w)) = lanePow lb w by simp [Nat.shiftLeft_eq, lanePow]]
-    rfl
-
-private theorem nonnegLt_adjPad {m K : Nat} {u : Vec (m + 2)} (hu : NonnegLt K u) :
-    NonnegLt (4 * K) (adjPad u) := by
-  cases u with | node l r =>
-  have h1 : NonnegLt (2 * K) (Vec.add l r) := by
-    simpa [Nat.two_mul] using nonnegLt_add hu.1 hu.2
-  have h2 := nonnegLt_adjPadRight h1
-  rw [show 2 * (2 * K) = 4 * K by omega] at h2
-  exact h2
-
-private theorem adjPadPacked_eq {lb m K : Nat} {u : Vec (m + 2)}
-    (hu : NonnegLt K u) (hK : 4 * K ≤ lanePow lb 0) :
-    adjPadPacked lb m (nonnegPack lb u) = nonnegPack lb (adjPad u) := by
-  cases u with | node l r =>
-  have hsp := nonnegPack_split (lb := lb) (l := l) (r := r) hu.1 (by omega)
-  simp only [adjPadPacked, adjPad]
-  rw [hsp.1, hsp.2, ← nonnegPack_add hu.1 hu.2]
-  have hadd : NonnegLt (2 * K) (Vec.add l r) := by
-    simpa [Nat.two_mul] using nonnegLt_add hu.1 hu.2
-  exact adjPadRightPacked_eq hadd (by omega)
-
-private theorem nonnegLt_constVec_zero (w K : Nat) (hK : 0 < K) : NonnegLt K (constVec w 0) := by
-  induction w with
-  | zero => simp [NonnegLt, constVec]; omega
-  | succ _ ih => exact ⟨ih, ih⟩
-
-private theorem nonnegPack_constVec_zero (lb w : Nat) : nonnegPack lb (constVec w 0) = 0 := by
-  induction w with
-  | zero => rfl
-  | succ w ih => simp [nonnegPack, constVec, ih]
-
-private theorem nonnegLt_adjPullStepAux {m K : Nat} {v : Vec m} (a b : Bool)
-    (hv : NonnegLt K v) : NonnegLt (2 ^ m * K) (adjPullStepAux v a b) := by
-  induction m generalizing a b with
-  | zero => cases v; simpa [adjPullStepAux] using hv
-  | succ m ih =>
-    cases v with | node vl vr =>
-    have hc0 := ih b false hv.1
-    have hc1 := ih b true hv.2
-    have hpow : 2 ^ m * K + 2 ^ m * K = 2 ^ (m + 1) * K := by
-      rw [Nat.pow_succ, Nat.mul_two, Nat.add_mul]
-    have hpos : 0 < 2 ^ (m + 1) * K := by
-      cases Nat.eq_zero_or_pos K with
-      | inl h0 =>
-        subst h0
-        have hbad : ∀ {k : Nat} (u : Vec k), NonnegLt 0 u → False := by
-          intro k u; induction k with
-          | zero => cases u; simp [NonnegLt]
-          | succ _ ihm => cases u; intro hu; exact ihm _ hu.1
-        exact False.elim (hbad vl hv.1)
-      | inr hp => exact Nat.mul_pos (Nat.pow_pos (by decide)) hp
-    have hsum : NonnegLt (2 ^ (m + 1) * K) (Vec.add (adjPullStepAux vl b false) (adjPullStepAux vr b true)) := by
-      simpa [hpow] using nonnegLt_add hc0 hc1
-    have h0m : NonnegLt (2 ^ (m + 1) * K) (constVec m 0) := nonnegLt_constVec_zero m _ hpos
-    have hle : 2 ^ m * K ≤ 2 ^ (m + 1) * K := by omega
-    simp only [adjPullStepAux]
-    cases rule a b false <;> cases rule a b true <;>
-      exact ⟨by first | exact hsum | exact nonnegLt_mono hle hc0 | exact nonnegLt_mono hle hc1 | exact h0m,
-             by first | exact hsum | exact nonnegLt_mono hle hc0 | exact nonnegLt_mono hle hc1 | exact h0m⟩
-
-private theorem adjPullStepAuxPacked_eq {lb m K : Nat} {v : Vec m} (a b : Bool)
-    (hv : NonnegLt K v) (hK : 2 ^ m * K ≤ lanePow lb 0) :
-    adjPullStepAuxPacked lb m (nonnegPack lb v) a b = nonnegPack lb (adjPullStepAux v a b) := by
-  induction m generalizing a b with
-  | zero => cases v; rfl
-  | succ m ih =>
-    cases v with | node vl vr =>
-    have hpow : 2 ^ m * K + 2 ^ m * K = 2 ^ (m + 1) * K := by
-      rw [Nat.pow_succ, Nat.mul_two, Nat.add_mul]
-    have hKm : 2 ^ m * K ≤ lanePow lb 0 := by omega
-    have hK1 : K ≤ lanePow lb 0 := by
-      have h1 : 1 ≤ 2 ^ m := Nat.pow_pos (by decide)
-      exact Nat.le_trans (Nat.le_mul_of_pos_left K h1) hKm
-    have hsp := nonnegPack_split (lb := lb) (l := vl) (r := vr) hv.1 hK1
-    have hc0_eq := ih b false hv.1 hKm
-    have hc1_eq := ih b true hv.2 hKm
-    have hc0_bd := nonnegLt_adjPullStepAux b false hv.1
-    have hc1_bd := nonnegLt_adjPullStepAux b true hv.2
-    have hadd_eq := nonnegPack_add (lb := lb) hc0_bd hc1_bd
-    simp only [adjPullStepAuxPacked, adjPullStepAux]
-    rw [hsp.1, hsp.2, hc0_eq, hc1_eq, Nat.shiftLeft_eq]
-    rw [show 2 ^ (lb * (1 <<< m)) = lanePow lb m by simp [Nat.shiftLeft_eq, lanePow]]
-    cases rule a b false <;> cases rule a b true <;>
-      simp only [nonnegPack, hadd_eq, nonnegPack_constVec_zero]
-
-private theorem nonnegLt_adjPullStep {m K : Nat} {u : Vec (m + 2)} (hu : NonnegLt K u) :
-    NonnegLt (4 * (2 ^ m * K)) (adjPullStep u) := by
-  cases u with | node l r =>
-  cases l with | node u00 u01 =>
-  cases r with | node u10 u11 =>
-  have h00 := nonnegLt_adjPullStepAux false false hu.1.1
-  have h01 := nonnegLt_adjPullStepAux false true hu.1.2
-  have h10 := nonnegLt_adjPullStepAux true false hu.2.1
-  have h11 := nonnegLt_adjPullStepAux true true hu.2.2
-  have h1 : NonnegLt (2 ^ m * K + 2 ^ m * K) _ := nonnegLt_add h00 h01
-  have h2 : NonnegLt (2 ^ m * K + 2 ^ m * K) _ := nonnegLt_add h10 h11
-  have h3 := nonnegLt_add h1 h2
-  rw [show (2 ^ m * K + 2 ^ m * K) + (2 ^ m * K + 2 ^ m * K) = 4 * (2 ^ m * K) by omega] at h3
-  exact h3
-
-private theorem adjPullPacked_eq {lb m K : Nat} {u : Vec (m + 2)}
-    (hu : NonnegLt K u) (hK : 4 * (2 ^ m * K) ≤ lanePow lb 0) :
-    adjPullPacked lb m (nonnegPack lb u) = nonnegPack lb (adjPullStep u) := by
-  cases u with | node l r =>
-  cases l with | node u00 u01 =>
-  cases r with | node u10 u11 =>
-  have hpow1 : 1 ≤ 2 ^ m := Nat.pow_pos (by decide)
-  have hKm : 2 ^ m * K ≤ lanePow lb 0 := by omega
-  have hK1 : K ≤ lanePow lb 0 := Nat.le_trans (Nat.le_mul_of_pos_left K hpow1) hKm
-  have hsp1 := nonnegPack_split (lb := lb) (l := .node u00 u01) (r := .node u10 u11) hu.1 hK1
-  have hsp0 := nonnegPack_split (lb := lb) (l := u00) (r := u01) hu.1.1 hK1
-  have hsp2 := nonnegPack_split (lb := lb) (l := u10) (r := u11) hu.2.1 hK1
-  have h00_bd := nonnegLt_adjPullStepAux false false hu.1.1
-  have h01_bd := nonnegLt_adjPullStepAux false true hu.1.2
-  have h10_bd := nonnegLt_adjPullStepAux true false hu.2.1
-  have h11_bd := nonnegLt_adjPullStepAux true true hu.2.2
-  simp only [adjPullPacked, adjPullStep]
-  rw [hsp1.1, hsp1.2, hsp0.1, hsp0.2, hsp2.1, hsp2.2]
-  rw [adjPullStepAuxPacked_eq false false hu.1.1 hKm,
-      adjPullStepAuxPacked_eq false true hu.1.2 hKm,
-      adjPullStepAuxPacked_eq true false hu.2.1 hKm,
-      adjPullStepAuxPacked_eq true true hu.2.2 hKm]
-  rw [← nonnegPack_add h00_bd h01_bd, ← nonnegPack_add h10_bd h11_bd,
-      ← nonnegPack_add (nonnegLt_add h00_bd h01_bd) (nonnegLt_add h10_bd h11_bd)]
-
-private theorem adjPadRight_add {w : Nat} (u v : Vec (w + 1)) :
-    adjPadRight (Vec.add u v) = Vec.add (adjPadRight u) (adjPadRight v) := by
-  induction w with
-  | zero =>
-    cases u with | node l1 r1 =>
-    cases v with | node l2 r2 =>
-    cases l1; cases r1; cases l2; cases r2
-    simp only [Vec.add, adjPadRight]; congr 1; omega
-  | succ w ih =>
-    cases u; cases v; simp only [Vec.add, adjPadRight, ih]
-
-private theorem vec_add_comm {w : Nat} (u v : Vec w) : Vec.add u v = Vec.add v u := by
-  induction w with
-  | zero => cases u; cases v; simp only [Vec.add]; congr 1; omega
-  | succ w ih => cases u; cases v; simp only [Vec.add, ih]
-
-private theorem vec_add_assoc {w : Nat} (u v z : Vec w) :
-    Vec.add (Vec.add u v) z = Vec.add u (Vec.add v z) := by
-  induction w with
-  | zero => cases u; cases v; cases z; simp only [Vec.add]; congr 1; omega
-  | succ w ih => cases u; cases v; cases z; simp only [Vec.add, ih]
-
-private theorem vec_add_zero_right {w : Nat} (u : Vec w) : Vec.add u (constVec w 0) = u := by
-  induction w with
-  | zero => cases u; simp [Vec.add, constVec]
-  | succ w ih => cases u; simp [Vec.add, constVec, ih]
-
-private theorem vec_add_zero_left {w : Nat} (u : Vec w) : Vec.add (constVec w 0) u = u := by
-  rw [vec_add_comm, vec_add_zero_right]
-
-private theorem vec_add_cancel_right {w : Nat} {u v c : Vec w}
-    (h : Vec.add u c = Vec.add v c) : u = v := by
-  induction w with
-  | zero => cases u; cases v; cases c; simp only [Vec.add] at h; injection h with h'; congr; omega
-  | succ w ih =>
-    cases u; cases v; cases c; simp only [Vec.add] at h
-    have h1 : _ = _ := congrArg (fun | .node x _ => x) h
-    have h2 : _ = _ := congrArg (fun | .node _ y => y) h
-    rw [ih h1, ih h2]
+/-! ## 1. Spectral Farkas-Parseval engine -/
 
 private theorem vec_add_mid_swap {k : Nat} (a b c d : Vec k) :
     Vec.add (Vec.add a b) (Vec.add c d) = Vec.add (Vec.add a c) (Vec.add b d) := by
-  rw [vec_add_assoc, vec_add_assoc, ← vec_add_assoc b c d, vec_add_comm b c, vec_add_assoc]
-
-private theorem adjPad_add {m : Nat} (u v : Vec (m + 2)) :
-    adjPad (Vec.add u v) = Vec.add (adjPad u) (adjPad v) := by
-  cases u with | node l1 r1 =>
-  cases v with | node l2 r2 =>
-  simp only [Vec.add, adjPad]
-  rw [vec_add_mid_swap l1 l2 r1 r2, adjPadRight_add]
-
-private theorem adjPullStepAux_add {m : Nat} (u v : Vec m) (a b : Bool) :
-    adjPullStepAux (Vec.add u v) a b = Vec.add (adjPullStepAux u a b) (adjPullStepAux v a b) := by
-  induction m generalizing a b with
-  | zero => cases u; cases v; rfl
-  | succ m ih =>
-    cases u; cases v
-    simp only [Vec.add, adjPullStepAux, ih]
-    cases rule a b false <;> cases rule a b true
-    · simp only [vec_add_zero_right]
-      exact congrArg (fun x => Vec.node x (constVec m 0)) (vec_add_mid_swap ..)
-    · rfl
-    · rfl
-    · simp only [vec_add_zero_right]
-      exact congrArg (Vec.node (constVec m 0)) (vec_add_mid_swap ..)
-
-private theorem adjPullStep_add {m : Nat} (u v : Vec (m + 2)) :
-    adjPullStep (Vec.add u v) = Vec.add (adjPullStep u) (adjPullStep v) := by
-  cases u with | node ul ur =>
-  cases ul with | node u00 u01 =>
-  cases ur with | node u10 u11 =>
-  cases v with | node vl vr =>
-  cases vl with | node v00 v01 =>
-  cases vr with | node v10 v11 =>
-  change Vec.add
-      (Vec.add (adjPullStepAux (Vec.add u00 v00) false false) (adjPullStepAux (Vec.add u01 v01) false true))
-      (Vec.add (adjPullStepAux (Vec.add u10 v10) true false) (adjPullStepAux (Vec.add u11 v11) true true)) =
-    Vec.add
-      (Vec.add (Vec.add (adjPullStepAux u00 false false) (adjPullStepAux u01 false true))
-               (Vec.add (adjPullStepAux u10 true false) (adjPullStepAux u11 true true)))
-      (Vec.add (Vec.add (adjPullStepAux v00 false false) (adjPullStepAux v01 false true))
-               (Vec.add (adjPullStepAux v10 true false) (adjPullStepAux v11 true true)))
-  rw [adjPullStepAux_add, adjPullStepAux_add, adjPullStepAux_add, adjPullStepAux_add,
-      vec_add_mid_swap (adjPullStepAux u00 false false) (adjPullStepAux v00 false false),
-      vec_add_mid_swap (adjPullStepAux u10 true false) (adjPullStepAux v10 true false),
-      vec_add_mid_swap]
-
-private theorem adjPadRight_constVec (w : Nat) (c : Int) :
-    adjPadRight (constVec (w + 1) c) = constVec w (2 * c) := by
-  induction w with
-  | zero => simp only [constVec, adjPadRight]; congr 1; omega
-  | succ w ih =>
-    change Vec.node (adjPadRight (constVec (w + 1) c)) (adjPadRight (constVec (w + 1) c)) =
-      Vec.node (constVec w (2 * c)) (constVec w (2 * c))
-    rw [ih]
-
-private theorem adjPad_constVec (m : Nat) (c : Int) :
-    adjPad (constVec (m + 2) c) = constVec m (4 * c) := by
-  have hadd' : ∀ (k : Nat) (x : Int), Vec.add (constVec k x) (constVec k x) = constVec k (2 * x) := by
-    intro k x; induction k with
-    | zero => simp only [constVec, Vec.add]; congr 1; omega
-    | succ k ihk => simp only [constVec, Vec.add, ihk]
-  change adjPadRight (Vec.add (constVec (m + 1) c) (constVec (m + 1) c)) = constVec m (4 * c)
-  rw [hadd', adjPadRight_constVec, show 2 * (2 * c) = 4 * c by omega]
-
-private theorem adjPullStepAux_quad_constVec :
-    (m : Nat) → (c : Int) →
-    Vec.add
-      (Vec.add (adjPullStepAux (constVec m c) false false) (adjPullStepAux (constVec m c) false true))
-      (Vec.add (adjPullStepAux (constVec m c) true false) (adjPullStepAux (constVec m c) true true)) =
-      constVec m (4 * c)
-  | 0, c => by simp only [constVec, adjPullStepAux, Vec.add]; congr 1; omega
-  | m + 1, c => by
-    have ih := adjPullStepAux_quad_constVec m c
-    have h4L : ∀ {k : Nat} (a b c1 d : Vec k),
-        Vec.add a (Vec.add b (Vec.add c1 d)) = Vec.add (Vec.add a b) (Vec.add c1 d) := by
-      intro k a b c1 d; exact (vec_add_assoc a b (Vec.add c1 d)).symm
-    have h4R : ∀ {k : Nat} (a b c1 d : Vec k),
-        Vec.add (Vec.add b (Vec.add c1 d)) a = Vec.add (Vec.add a b) (Vec.add c1 d) := by
-      intro k a b c1 d; induction k with
-      | zero => cases a; cases b; cases c1; cases d; simp only [Vec.add]; congr 1; omega
-      | succ _ ihk => cases a; cases b; cases c1; cases d; simp only [Vec.add, ihk]
-    simp only [constVec, adjPullStepAux, rule, Bool.false_xor, Bool.true_xor,
-      Bool.false_or, Bool.true_or, Bool.not_false, Bool.not_true,
-      Vec.add, vec_add_zero_right]
-    change Vec.node _ _ = Vec.node (constVec m (4 * c)) (constVec m (4 * c))
-    exact congr (congrArg Vec.node ((h4L ..).trans ih)) ((h4R ..).trans ih)
-
-private theorem adjPullStep_constVec (m : Nat) (c : Int) :
-    adjPullStep (constVec (m + 2) c) = constVec m (4 * c) := by
-  simp only [constVec, adjPullStep]
-  exact adjPullStepAux_quad_constVec m c
-
-private theorem adj_eq_of_packed_ok {m B : Nat} (spec : Vec (m + 2))
-    (hw : m + 2 ≤ 14)
-    (hmin : decide (-(B : Int) < Vec.minVal spec) = true)
-    (hmax : decide (Vec.maxVal spec < (B : Int)) = true)
-    (hcap : decide (4 * (2 ^ m * (2 * (B * 2 ^ (m + 2)))) ≤ dMod0) = true)
-    (hpk : (adjPullPacked dLaneBits m (dFwhtPacked B spec) ==
-      adjPadPacked dLaneBits m (dFwhtPacked B spec)) = true) :
-    adjPullStep (Vec.fwht spec) = adjPad (Vec.fwht spec) := by
-  have habs : AbsLt B spec :=
-    absLt_of_min_max spec (of_decide_eq_true hmin) (of_decide_eq_true hmax)
-  have hfw_bd : AbsLt (B * 2 ^ (m + 2)) (Vec.fwht spec) := absLt_fwht habs
-  have hsh_bd : NonnegLt (2 * (B * 2 ^ (m + 2)))
-      (Vec.add (Vec.fwht spec) (constVec (m + 2) ((B * 2 ^ (m + 2) : Nat) : Int))) :=
-    nonnegLt_add_const_of_absLt hfw_bd
-  have hcap' : 4 * (2 ^ m * (2 * (B * 2 ^ (m + 2)))) ≤ lanePow dLaneBits 0 := by
-    rw [← dMod0_eq_lanePow0]; exact of_decide_eq_true hcap
-  have hKpad : 4 * (2 * (B * 2 ^ (m + 2))) ≤ lanePow dLaneBits 0 := by
-    have : 1 ≤ 2 ^ m := Nat.pow_pos (by decide)
-    exact Nat.le_trans (Nat.mul_le_mul_left 4 (Nat.le_mul_of_pos_left _ this)) hcap'
-  have heq_nat := eq_of_beq hpk
-  rw [dFwhtPacked_eq_packBias hw B spec habs, packBias_eq_nonnegPack,
-      adjPullPacked_eq hsh_bd hcap', adjPadPacked_eq hsh_bd hKpad] at heq_nat
-  have hpad_bd : NonnegLt (4 * (2 ^ m * (2 * (B * 2 ^ (m + 2)))))
-      (adjPad (Vec.add (Vec.fwht spec) (constVec (m + 2) ((B * 2 ^ (m + 2) : Nat) : Int)))) :=
-    nonnegLt_mono (by
-      have : 1 ≤ 2 ^ m := Nat.pow_pos (by decide)
-      exact Nat.mul_le_mul_left 4 (Nat.le_mul_of_pos_left _ this)) (nonnegLt_adjPad hsh_bd)
-  have hvec := nonnegPack_inj (nonnegLt_adjPullStep hsh_bd) hpad_bd hcap' heq_nat
-  rw [adjPullStep_add, adjPad_add, adjPullStep_constVec, adjPad_constVec] at hvec
-  exact vec_add_cancel_right hvec
+  induction k with
+  | zero => cases a; cases b; cases c; cases d; simp only [Vec.add]; congr 1; omega
+  | succ _ ih => cases a; cases b; cases c; cases d; simp only [Vec.add, ih]
 
 private theorem fwht_add {w : Nat} (u v : Vec w) :
     Vec.fwht (Vec.add u v) = Vec.add (Vec.fwht u) (Vec.fwht v) := by
@@ -719,36 +129,6 @@ private theorem allHighZero_fwht_fwht {w d : Nat} (spec : Vec w)
     (h : allHighZero d spec = true) : allHighZero d (Vec.fwht (Vec.fwht spec)) = true := by
   rw [fwht_involutive]
   exact allHighZero_vecScale d _ spec h
-
-private theorem treeDot_add_left {w : Nat} (u1 u2 v : Vec w) :
-    treeDot (Vec.add u1 u2) v = treeDot u1 v + treeDot u2 v := by
-  induction w with
-  | zero => cases u1; cases u2; cases v; simp only [Vec.add, treeDot]; grind
-  | succ w ih => cases u1; cases u2; cases v; simp only [Vec.add, treeDot, ih]; grind
-
-private theorem treeDot_sub_left {w : Nat} (u1 u2 v : Vec w) :
-    treeDot (Vec.sub u1 u2) v = treeDot u1 v - treeDot u2 v := by
-  induction w with
-  | zero => cases u1; cases u2; cases v; simp only [Vec.sub, treeDot]; grind
-  | succ w ih => cases u1; cases u2; cases v; simp only [Vec.sub, treeDot, ih]; grind
-
-private theorem treeDot_add_right {w : Nat} (u v1 v2 : Vec w) :
-    treeDot u (Vec.add v1 v2) = treeDot u v1 + treeDot u v2 := by
-  induction w with
-  | zero => cases u; cases v1; cases v2; simp only [Vec.add, treeDot]; grind
-  | succ w ih => cases u; cases v1; cases v2; simp only [Vec.add, treeDot, ih]; grind
-
-private theorem treeDot_sub_right {w : Nat} (u v1 v2 : Vec w) :
-    treeDot u (Vec.sub v1 v2) = treeDot u v1 - treeDot u v2 := by
-  induction w with
-  | zero => cases u; cases v1; cases v2; simp only [Vec.sub, treeDot]; grind
-  | succ w ih => cases u; cases v1; cases v2; simp only [Vec.sub, treeDot, ih]; grind
-
-private theorem treeDot_constVec_zero {w : Nat} (v : Vec w) :
-    treeDot (constVec w 0) v = 0 := by
-  induction w with
-  | zero => cases v; simp [constVec, treeDot]
-  | succ w ih => cases v; simp [constVec, treeDot, ih]
 
 private theorem treeDot_fwht_symm {w : Nat} (u v : Vec w) :
     treeDot (Vec.fwht u) v = treeDot u (Vec.fwht v) := by
@@ -892,61 +272,6 @@ private theorem treeDot_fwht_spinIdxVec {w idx0 : Nat} (hidx : idx0 < w) (u : Ve
     treeDot (Vec.fwht u) (spinIdxVec 1 w idx0) = (2 : Int) ^ w * unitMaskLeaf u idx0 := by
   rw [treeDot_fwht_symm, fwht_spinIdxVec w idx0 hidx, treeDot_vecScale_right, treeDot_unitVec]
 
-private theorem treeDot_padRight {w : Nat} (u : Vec (w + 1)) (v : Vec w) :
-    treeDot u (padRight v) = treeDot (adjPadRight u) v := by
-  induction w with
-  | zero =>
-    cases u with | node l r =>
-    cases l; cases r; cases v; simp only [padRight, adjPadRight, treeDot]; grind
-  | succ w ih =>
-    cases u; cases v; simp only [padRight, adjPadRight, treeDot, ih]
-
-private theorem treeDot_pad {m : Nat} (u : Vec (m + 2)) (psi : Vec m) :
-    treeDot u (padLeft (padRight psi)) = treeDot (adjPad u) psi := by
-  cases u; simp only [padLeft, adjPad, treeDot, ← treeDot_padRight, treeDot_add_left]
-
-private theorem treeDot_pullStepAux {m : Nat} (v psi : Vec m) (a b : Bool) :
-    treeDot v (pullStepAux psi a b) = treeDot (adjPullStepAux v a b) psi := by
-  induction m generalizing a b with
-  | zero => cases v; cases psi; simp [pullStepAux, adjPullStepAux, treeDot]
-  | succ m ih =>
-    cases v; cases psi
-    simp only [pullStepAux, adjPullStepAux, treeDot]
-    rw [ih _ _ b false, ih _ _ b true]
-    cases hr0 : rule a b false <;> cases hr1 : rule a b true <;>
-      simp [treeDot_add_left, treeDot_constVec_zero] <;> grind
-
-private theorem treeDot_pullStep {m : Nat} (u : Vec (m + 2)) (psi : Vec m) :
-    treeDot u (pullStep psi) = treeDot (adjPullStep u) psi := by
-  cases u with | node l r =>
-  cases l; cases r
-  simp only [pullStep, adjPullStep, treeDot, treeDot_add_left, treeDot_pullStepAux]
-
-private theorem treeDot_eq_zero_of_high_low :
-    (d : Nat) → {w : Nat} → (f1 f2 : Vec w) →
-    allHighZero d f1 = true → allLowZero d f2 = true → treeDot f1 f2 = 0
-  | 0, 0, .leaf a, .leaf _, h1, _ => by simp only [allHighZero, beq_iff_eq] at h1; simp [treeDot, h1]
-  | 0, _ + 1, .node l1 r1, .node l2 r2, h1, _ => by
-    simp only [allHighZero, Bool.and_eq_true] at h1
-    simp only [treeDot, treeDot_eq_zero_of_high_low 0 l1 l2 h1.1 (by cases l2 <;> rfl),
-      treeDot_eq_zero_of_high_low 0 r1 r2 h1.2 (by cases r2 <;> rfl), Int.add_zero]
-  | _ + 1, 0, .leaf _, .leaf b, _, h2 => by simp only [allLowZero, beq_iff_eq] at h2; simp [treeDot, h2]
-  | d + 1, _ + 1, .node l1 r1, .node l2 r2, h1, h2 => by
-    simp only [allHighZero, Bool.and_eq_true] at h1
-    simp only [allLowZero, Bool.and_eq_true] at h2
-    simp only [treeDot, treeDot_eq_zero_of_high_low (d + 1) l1 l2 h1.1 h2.1,
-      treeDot_eq_zero_of_high_low d r1 r2 h1.2 h2.2, Int.add_zero]
-
-private theorem treeDot_fwht_eq {w : Nat} (u v : Vec w) :
-    treeDot (Vec.fwht u) (Vec.fwht v) = (2 : Int) ^ w * treeDot u v := by
-  induction w with
-  | zero => cases u; cases v; simp [Vec.fwht, treeDot]
-  | succ w ih =>
-    cases u; cases v
-    simp only [Vec.fwht, treeDot, treeDot_add_left, treeDot_sub_left,
-      treeDot_add_right, treeDot_sub_right, ih, Int.pow_succ]
-    grind
-
 private theorem spinIdxVec_padRight (S : Int) {w idx0 : Nat} (hidx : idx0 < w) :
     padRight (spinIdxVec S w idx0) = spinIdxVec S (w + 1) idx0 := by
   induction w generalizing idx0 with
@@ -986,71 +311,12 @@ private theorem shiftedCoboundaryVec_one {m : Nat} (S : Int) (psi : Vec m) :
     shiftedCoboundaryVec S 1 psi = coboundaryVec S psi := by
   simp [shiftedCoboundaryVec, coboundaryVec, spinIdxVec, spin0Vec, padLeft]
 
-private theorem add_padRight {w : Nat} (u v : Vec w) :
-    Vec.add (padRight u) (padRight v) = padRight (Vec.add u v) := by
-  induction w with
-  | zero => cases u; cases v; rfl
-  | succ w ih => cases u; cases v; simp [padRight, Vec.add, ih]
-
-private theorem sub_padRight {w : Nat} (u v : Vec w) :
-    Vec.sub (padRight u) (padRight v) = padRight (Vec.sub u v) := by
-  induction w with
-  | zero => cases u; cases v; rfl
-  | succ w ih => cases u; cases v; simp [padRight, Vec.sub, ih]
-
-private theorem pullStep_padRight {m : Nat} (psi : Vec m) :
-    pullStep (padRight psi) = padRight (pullStep psi) := by
-  have haux : ∀ {k : Nat} (x : Vec k) (a b : Bool),
-      pullStepAux (padRight x) a b = padRight (pullStepAux x a b) := by
-    intro k x a b; induction k generalizing a b with
-    | zero => cases x; simp [padRight, pullStepAux]
-    | succ _ ih =>
-      cases x; simp only [padRight, pullStepAux]
-      cases rule a b false <;> cases rule a b true <;> simp [ih]
-  simp [pullStep, padRight, haux]
-
 private theorem shiftedCoboundaryVec_padRight {m idx0 : Nat} (S : Int) (hidx : idx0 < m + 2)
     (psi : Vec m) :
     shiftedCoboundaryVec S idx0 (padRight psi) = padRight (shiftedCoboundaryVec S idx0 psi) := by
   rw [shiftedCoboundaryVec, shiftedCoboundaryVec, pullStep_padRight, ← spinIdxVec_padRight S hidx]
   rw [show padLeft (padRight (padRight psi)) = padRight (padLeft (padRight psi)) from rfl]
   rw [add_padRight, sub_padRight]
-
-private def iterPadRight {w : Nat} : (k : Nat) → Vec w → Vec (w + k)
-  | 0, v => v
-  | k + 1, v => padRight (iterPadRight k v)
-
-private def padRight2 : {w : Nat} → Vec w → Vec (w + 1)
-  | 0, .leaf x => .node (.leaf (2 * x)) (.leaf 0)
-  | _ + 1, .node l r => .node (padRight2 l) (padRight2 r)
-
-private theorem fwht_padRight {w : Nat} (v : Vec w) :
-    Vec.fwht (padRight v) = padRight2 (Vec.fwht v) := by
-  have hadd2 : ∀ {k : Nat} (a b : Vec k),
-      Vec.add (padRight2 a) (padRight2 b) = padRight2 (Vec.add a b) := by
-    intro k a b; induction k with
-    | zero => cases a; cases b; simp only [padRight2, Vec.add]; congr 1; congr 1; omega
-    | succ _ ih => cases a; cases b; simp [padRight2, Vec.add, ih]
-  have hsub2 : ∀ {k : Nat} (a b : Vec k),
-      Vec.sub (padRight2 a) (padRight2 b) = padRight2 (Vec.sub a b) := by
-    intro k a b; induction k with
-    | zero => cases a; cases b; simp only [padRight2, Vec.sub]; congr 1; congr 1; omega
-    | succ _ ih => cases a; cases b; simp [padRight2, Vec.sub, ih]
-  induction w with
-  | zero =>
-    cases v; simp only [padRight, Vec.fwht, padRight2, Vec.add, Vec.sub]
-    congr 1 <;> (congr 1; omega)
-  | succ w ih => cases v; simp only [padRight, Vec.fwht, padRight2, ih, hadd2, hsub2]
-
-private theorem allLowZero_padRight2 :
-    (d : Nat) → {w : Nat} → (f : Vec w) → allLowZero d f = true →
-    allLowZero d (padRight2 f) = true
-  | 0, _, f, _ => by cases f <;> rfl
-  | 1, 0, .leaf x, hf => by simp only [allLowZero, beq_iff_eq] at hf; simp [padRight2, allLowZero, hf]
-  | _ + 2, 0, .leaf x, hf => by simp only [allLowZero, beq_iff_eq] at hf; simp [padRight2, allLowZero, hf]
-  | d + 1, _ + 1, .node l r, hf => by
-    simp only [padRight2, allLowZero, Bool.and_eq_true] at hf ⊢
-    exact ⟨allLowZero_padRight2 (d + 1) l hf.1, allLowZero_padRight2 d r hf.2⟩
 
 private theorem allLowZero_shifted_iterPadRight {m idx0 d : Nat} (k : Nat) (S : Int)
     (hidx : idx0 < m + 2) (psi : Vec m)
@@ -1062,52 +328,6 @@ private theorem allLowZero_shifted_iterPadRight {m idx0 d : Nat} (k : Nat) (S : 
     change allLowZero d (Vec.fwht (shiftedCoboundaryVec S idx0 (padRight (iterPadRight k psi)))) = true
     rw [shiftedCoboundaryVec_padRight S (by omega), fwht_padRight]
     exact allLowZero_padRight2 d _ ih
-
-private theorem eval_congr {w : Nat} (f : Vec w) (m1 m2 : Int → Bool) (off : Int)
-    (h : ∀ p, off ≤ p → p < off + w → m1 p = m2 p) :
-    Vec.eval f m1 off = Vec.eval f m2 off := by
-  induction w generalizing off with
-  | zero => cases f; rfl
-  | succ w ih =>
-    cases f; simp only [Vec.eval, h off (by omega) (by omega)]
-    cases m2 off <;> exact ih _ (off + 1) (fun p h1 h2 => h p (by omega) (by omega))
-
-private theorem maskWeight_congr_gt (m1 m2 : Int → Bool) (cut : Int)
-    (h : ∀ p, cut < p → m1 p = m2 p) :
-    ∀ (k : Nat) (o : Int), cut < o → maskWeight k m1 o = maskWeight k m2 o
-  | 0, _, _ => rfl
-  | k + 1, o, ho => by simp only [maskWeight, h o ho, maskWeight_congr_gt m1 m2 cut h k (o + 1) (by omega)]
-
-private theorem allLowZero_of_eval_zero :
-    (d : Nat) → {w : Nat} → (f : Vec w) → (off : Int) →
-    (∀ mask : Int → Bool, maskWeight w mask off < d → Vec.eval f mask off = 0) →
-    allLowZero d f = true
-  | 0, _, f, _, _ => by cases f <;> rfl
-  | d + 1, 0, .leaf v, off, h => by
-    have hv := h (fun _ => false) (by simp [maskWeight]); simpa [allLowZero, Vec.eval] using hv
-  | d + 1, w + 1, .node l r, off, h => by
-    simp only [allLowZero, Bool.and_eq_true]
-    refine ⟨?_, ?_⟩
-    · apply allLowZero_of_eval_zero (d + 1) l (off + 1)
-      intro mask hlt
-      let mask' : Int → Bool := fun p => if p = off then false else mask p
-      have hwt : maskWeight (w + 1) mask' off < d + 1 := by
-        have heq := maskWeight_congr_gt mask' mask off (fun p hp => by simp [mask']; omega)
-          w (off + 1) (by omega)
-        simp only [maskWeight, mask', ↓reduceIte, Bool.false_eq_true, Nat.zero_add] at heq ⊢; omega
-      have hv := h mask' hwt
-      simp only [Vec.eval, mask', ↓reduceIte, Bool.false_eq_true] at hv
-      rwa [eval_congr l mask' mask (off + 1) (fun p h1 _ => by simp [mask']; omega)] at hv
-    · apply allLowZero_of_eval_zero d r (off + 1)
-      intro mask hlt
-      let mask' : Int → Bool := fun p => if p = off then true else mask p
-      have hwt : maskWeight (w + 1) mask' off < d + 1 := by
-        have heq := maskWeight_congr_gt mask' mask off (fun p hp => by simp [mask']; omega)
-          w (off + 1) (by omega)
-        simp only [maskWeight, mask', ↓reduceIte] at heq ⊢; omega
-      have hv := h mask' hwt
-      simp only [Vec.eval, mask', ↓reduceIte] at hv
-      rwa [eval_congr r mask' mask (off + 1) (fun p h1 _ => by simp [mask']; omega)] at hv
 
 /-- Spectral Farkas-Parseval impossibility criterion with width monotonicity: a spectral-space
 dual witness at width `m` whose high-weight entries (`≥ d`) vanish, whose FWHT lies in the
@@ -1134,7 +354,7 @@ theorem no_coboundary_le_width_of_spectral_dual {m m' d idx0 : Nat} (hle : m' �
   have hzero_fw := treeDot_eq_zero_of_high_low d (Vec.fwht (Vec.fwht specDual))
     (Vec.fwht (shiftedCoboundaryVec S idx0 (iterPadRight k psi)))
     (allHighZero_fwht_fwht specDual hhigh) hall
-  rw [treeDot_fwht_eq] at hzero_fw
+  rw [treeDot_fwht] at hzero_fw
   have hzero : treeDot (Vec.fwht specDual) (shiftedCoboundaryVec S idx0 (iterPadRight k psi)) = 0 := by
     have hp : (0 : Int) < (2 : Int) ^ (m' + k + 2) := Int.pow_pos (by decide)
     rcases Int.mul_eq_zero.mp hzero_fw with h1 | h2
@@ -1150,34 +370,6 @@ theorem no_coboundary_le_width_of_spectral_dual {m m' d idx0 : Nat} (hle : m' �
     rcases Int.mul_eq_zero.mp hd0 with h1 | h2
     · omega
     · exact hunit h2
-
-private theorem specDual7_adj_eq : adjPullStep (Vec.fwht specDual7) = adjPad (Vec.fwht specDual7) :=
-  adj_eq_of_packed_ok specDual7 (by omega) specDual7_min_gt specDual7_max_lt
-    (by decide) specDual7_adj_packed_ok
-
-private theorem specDual7West_adj_eq :
-    adjPullStep (Vec.fwht specDual7West) = adjPad (Vec.fwht specDual7West) :=
-  adj_eq_of_packed_ok specDual7West (by omega) specDual7West_min_gt specDual7West_max_lt
-    (by decide) specDual7West_adj_packed_ok
-
-/-- No one-step coboundary of nonzero scale with potential width `≤ 12` cancels all Walsh
-coefficients below order `7`. -/
-theorem no_order_seven_coboundary_width_le_twelve {m : Nat} (hm : m ≤ 12) (S : Int) (hS : S ≠ 0)
-    (psi : Vec m) :
-    ∃ mask : Int → Bool, maskWeight (m + 2) mask (-1) < 7 ∧
-      walshInner (coboundaryVec S psi) mask (-1) ≠ 0 := by
-  rw [← shiftedCoboundaryVec_one]
-  exact no_coboundary_le_width_of_spectral_dual hm (by omega) specDual7 specDual7_high_zero
-    specDual7_adj_eq (of_decide_eq_true specDual7_unit_ne_zero) S hS psi
-
-/-- No one-step coboundary of nonzero scale with potential supported on `[-1, m - 2]` and width
-`1 ≤ m ≤ 12` cancels all Walsh coefficients below order `7` on `[-2, m - 1]`. -/
-theorem no_west_shifted_order_seven_coboundary_width_le_twelve {m : Nat} (hm1 : 1 ≤ m)
-    (hm : m ≤ 12) (S : Int) (hS : S ≠ 0) (psi : Vec m) :
-    ∃ mask : Int → Bool, maskWeight (m + 2) mask (-1) < 7 ∧
-      walshInner (shiftedCoboundaryVec S 2 psi) mask (-1) ≠ 0 :=
-  no_coboundary_le_width_of_spectral_dual hm (by omega) specDual7West specDual7West_high_zero
-    specDual7West_adj_eq (of_decide_eq_true specDual7West_unit_ne_zero) S hS psi
 
 /-! ## 2. Arbitrary spatial offset impossibility -/
 
@@ -1881,62 +1073,11 @@ private def contigRun (p : Int) : Nat → List Int
   | 0 => []
   | r + 1 => p :: contigRun (p + 1) r
 
-private theorem strictlyIncreasing_head_lt {a : Int} {rest : List Int}
-    (hinc : StrictlyIncreasing (a :: rest)) : ∀ x ∈ rest, a < x := by
-  induction rest generalizing a with
-  | nil => intro x hx; cases hx
-  | cons b bs ih =>
-    intro x hx; simp only [List.mem_cons] at hx
-    rcases hx with rfl | hx'
-    · exact hinc.1
-    · exact Int.lt_trans hinc.1 (ih hinc.2 x hx')
-
 private theorem strictlyIncreasing_tail {a : Int} {rest : List Int}
     (hinc : StrictlyIncreasing (a :: rest)) : StrictlyIncreasing rest := by
   cases rest with
   | nil => trivial
   | cons _ _ => exact hinc.2
-
-private theorem strictlyIncreasing_append_loc {s t : List Int}
-    (hs : StrictlyIncreasing s) (ht : StrictlyIncreasing t)
-    (hlt : ∀ a ∈ s, ∀ b ∈ t, a < b) : StrictlyIncreasing (s ++ t) := by
-  induction s with
-  | nil => simpa using ht
-  | cons a rest ih =>
-    cases rest with
-    | nil =>
-      cases t with
-      | nil => trivial
-      | cons b tb => exact ⟨hlt a (by simp) b (by simp), ht⟩
-    | cons c cs => exact ⟨hs.1, ih hs.2 (fun x hx b hb => hlt x (by simp [hx]) b hb)⟩
-
-private theorem strictlyIncreasing_erase {s : List Int} (hinc : StrictlyIncreasing s) (q : Int) :
-    StrictlyIncreasing (s.erase q) := by
-  induction s with
-  | nil => trivial
-  | cons a rs ih =>
-    by_cases ha : a = q
-    · subst ha; rw [List.erase_cons_head]; exact strictlyIncreasing_tail hinc
-    · rw [List.erase_cons_tail (by simpa [beq_iff_eq] using ha)]
-      cases hre : rs.erase q with
-      | nil => trivial
-      | cons c cs =>
-        have hc : c ∈ rs := List.mem_of_mem_erase (by rw [hre]; simp)
-        exact ⟨strictlyIncreasing_head_lt hinc c hc, by rw [← hre]; exact ih (strictlyIncreasing_tail hinc)⟩
-
-private theorem not_mem_erase_of_strictlyIncreasing {s : List Int} (hinc : StrictlyIncreasing s)
-    (q : Int) : q ∉ s.erase q := by
-  induction s with
-  | nil => simp
-  | cons a rs ih =>
-    by_cases ha : a = q
-    · subst ha; rw [List.erase_cons_head]; intro hin
-      have := strictlyIncreasing_head_lt hinc a hin; omega
-    · rw [List.erase_cons_tail (by simpa [beq_iff_eq] using ha)]
-      intro hin; simp only [List.mem_cons] at hin
-      rcases hin with heq | hin'
-      · exact ha heq.symm
-      · exact ih (strictlyIncreasing_tail hinc) hin'
 
 private theorem spinProd_upd_not_mem (s : List Int) (row : Int → Bool) (q : Int) (b : Bool)
     (hq : q ∉ s) : spinProd s (fun x => if x = q then b else row x) = spinProd s row := by
@@ -2396,7 +1537,7 @@ private theorem fullStepPoly_append (R1 R2 : List Int) (h1 : StrictlyIncreasing 
     | cons a rs ih =>
       simp only [List.cons_append, spinProd, List.foldr_cons] at ih ⊢
       rw [ih (strictlyIncreasing_tail h1) (fun x hx b hb => hlt x (by simp [hx]) b hb)]; grind
-  have h12 : StrictlyIncreasing (R1 ++ R2) := strictlyIncreasing_append_loc h1 h2 hlt
+  have h12 : StrictlyIncreasing (R1 ++ R2) := strictlyIncreasing_append h1 h2 hlt
   rw [(fullStepPoly_spec (R1 ++ R2) h12).2,
       eval_mulWalshNorm _ _ row (fun t ht => (fullStepPoly_spec R1 h1).1 t ht |>.1)
         (fun t ht => (fullStepPoly_spec R2 h2).1 t ht |>.1),
@@ -2657,7 +1798,7 @@ private theorem polyCoeff_mulWalshNorm_split (P Q : WalshPoly) (cut : Int)
   have hM_inc : StrictlyIncreasing M := by
     have heqM : M = M1 ++ M2 := by rcases hcase with ⟨h, _⟩ | ⟨h, _⟩ <;> exact h
     rw [heqM]
-    exact strictlyIncreasing_append_loc hM1.1 hM2.1 (fun a ha b hb => Int.lt_trans (hM1.2 a ha) (hM2.2 b hb))
+    exact strictlyIncreasing_append hM1.1 hM2.1 (fun a ha b hb => Int.lt_trans (hM1.2 a ha) (hM2.2 b hb))
   have hpair : ∀ (a b : List Int),
       StrictlyIncreasing a → (∀ x ∈ a, x ≤ cut) →
       StrictlyIncreasing b → (∀ y ∈ b, cut ≤ y) →
@@ -2667,7 +1808,7 @@ private theorem polyCoeff_mulWalshNorm_split (P Q : WalshPoly) (cut : Int)
     intro a b ha hba hb hbb
     obtain ⟨hsd_i, hsd_m⟩ := mem_symDiffSorted_and_inc a b ha hb
     have hM12_i : StrictlyIncreasing (M1 ++ M2) :=
-      strictlyIncreasing_append_loc hM1.1 hM2.1 (fun x hx y hy => Int.lt_trans (hM1.2 x hx) (hM2.2 y hy))
+      strictlyIncreasing_append hM1.1 hM2.1 (fun x hx y hy => Int.lt_trans (hM1.2 x hx) (hM2.2 y hy))
     constructor
     · intro heq
       have hcut_not_M : cut ∉ M1 ++ M2 := by
@@ -2680,7 +1821,7 @@ private theorem polyCoeff_mulWalshNorm_split (P Q : WalshPoly) (cut : Int)
       · intro hcb
         have hca : cut ∈ a := Classical.byContradiction (fun hn => hcut_not_M (heq ▸ (hsd_m cut).mpr (Or.inr ⟨hcb, hn⟩)))
         refine ⟨eq_of_strictlyIncreasing_mem_iff ha
-          (strictlyIncreasing_append_loc hM1.1 trivial (fun x hx y hy => by simp at hy; subst hy; exact hM1.2 x hx))
+          (strictlyIncreasing_append hM1.1 trivial (fun x hx y hy => by simp at hy; subst hy; exact hM1.2 x hx))
           (fun z => ?_),
           eq_of_strictlyIncreasing_mem_iff hb
           (by cases M2 with | nil => trivial | cons y ys => exact ⟨hM2.2 y (by simp), hM2.1⟩)
@@ -2987,7 +2128,7 @@ private theorem exists_nonzero_step_mask_aux (n : Nat) :
                     rcases List.mem_cons.mp hx with rfl | hx'; omega; have := hle x hx'; omega⟩
           obtain ⟨hi, _, hle⟩ := hlast (contigRun p r ++ q :: rs) (by simp)
           refine ⟨hi, hle, fun t ht x hx => ?_⟩
-          have hsp := (fullStepPoly_spec _ (strictlyIncreasing_append_loc (contigRun_inc p r) hrest_inc hlt_12)).1 t ht
+          have hsp := (fullStepPoly_spec _ (strictlyIncreasing_append (contigRun_inc p r) hrest_inc hlt_12)).1 t ht
           have hhd : (contigRun p r ++ q :: rs).head? = some p := by
             cases r with | zero => omega | succ _ => rfl
           refine ⟨(hsp.2.1 p hhd).2 x hx, ?_⟩
@@ -3030,7 +2171,7 @@ private theorem exists_nonzero_step_mask_aux (n : Nat) :
             obtain ⟨s, hs, hxs⟩ := (hQ_spec b hb).2.2 x h2
             have := hle s (by simp [hs]); omega
         exact polyCoeff_eq_of_eval_eq _ _ M wW offW
-          (fun t ht => ⟨(fullStepPoly_spec _ (strictlyIncreasing_append_loc (contigRun_inc p r) hrest_inc hlt_12)).1 t ht |>.1,
+          (fun t ht => ⟨(fullStepPoly_spec _ (strictlyIncreasing_append (contigRun_inc p r) hrest_inc hlt_12)).1 t ht |>.1,
             fun x hx => by have := hbd1 t ht x hx; omega⟩)
           hmul_in hM hM_in
           (fullStepPoly_append (contigRun p r) (q :: rs) (contigRun_inc p r) hrest_inc hlt_12)
@@ -3059,7 +2200,7 @@ private theorem exists_nonzero_step_mask_aux (n : Nat) :
               polyCoeff (fullStepPoly (contigRun p r)) (M1 ++ [cut]) *
                 polyCoeff (fullStepPoly (q :: rs)) (cut :: M2') := by
           intro M1 hM1_i hM1_lt
-          have hM_i := strictlyIncreasing_append_loc hM1_i hM2'_i
+          have hM_i := strictlyIncreasing_append hM1_i hM2'_i
             (fun x hx y hy => Int.lt_trans (hM1_lt x hx) (hM2'_gt y hy))
           rw [hcoeff_ev (M1 ++ M2') hM_i]
           have hsp := polyCoeff_mulWalshNorm_split (fullStepPoly (contigRun p r))
@@ -3087,7 +2228,7 @@ private theorem exists_nonzero_step_mask_aux (n : Nat) :
               (¬ PairGap3 R → M.length < R.length) := by
           intro M1 hM1_i hM1_m hM1_b hM1_le2 hM1_ler hM1_nz
           refine ⟨M1 ++ M2', p, hheadR,
-            strictlyIncreasing_append_loc hM1_i hM2'_i
+            strictlyIncreasing_append hM1_i hM2'_i
               (fun x hx y hy => by have := (hM1_b x hx).2; have := hM2'_gt y hy; omega),
             List.mem_append.mpr (Or.inl hM1_m), ?_, ?_, ?_, ?_, ?_⟩
           · intro y hy; rcases List.mem_append.mp hy with h1 | h2
@@ -3132,7 +2273,7 @@ private theorem exists_nonzero_step_mask_aux (n : Nat) :
           intro M1 hM1_i hM1_lt
           have hM2_gt : ∀ y ∈ M2, cut < y := fun y hy => by
             obtain ⟨_, _, h1, _⟩ := hM2_bd y hy; omega
-          have hM_i := strictlyIncreasing_append_loc hM1_i hM2_inc
+          have hM_i := strictlyIncreasing_append hM1_i hM2_inc
             (fun x hx y hy => Int.lt_trans (hM1_lt x hx) (hM2_gt y hy))
           rw [hcoeff_ev (M1 ++ M2) hM_i]
           have hsp := polyCoeff_mulWalshNorm_split (fullStepPoly (contigRun p r))
@@ -3157,7 +2298,7 @@ private theorem exists_nonzero_step_mask_aux (n : Nat) :
           have hM2_gt : ∀ y ∈ M2, cut < y := fun y hy => by
             obtain ⟨_, _, h1, _⟩ := hM2_bd y hy; omega
           refine ⟨M1 ++ M2, p, hheadR,
-            strictlyIncreasing_append_loc hM1_i hM2_inc
+            strictlyIncreasing_append hM1_i hM2_inc
               (fun x hx y hy => by have := (hM1_b x hx).2; have := hM2_gt y hy; omega),
             List.mem_append.mpr (Or.inl hM1_m), ?_, ?_, ?_, ?_, ?_⟩
           · intro y hy; rcases List.mem_append.mp hy with h1 | h2
@@ -3493,30 +2634,6 @@ private theorem eval_clusterBlockStepPoly (b : ClusterBlock) (row : Int → Bool
   | binom3 p =>
     exact eval_binom3StepFactor0 p row
 
-private theorem eval_mulPoly_loc (P Q : WalshPoly) (row : Int → Bool) :
-    WalshPoly.eval (mulPoly P Q) row = WalshPoly.eval P row * WalshPoly.eval Q row := by
-  have hprod : ∀ (s t : List Int), spinProd (s ++ t) row = spinProd s row * spinProd t row := by
-    intro s t; induction s with
-    | nil => simp [spinProd]
-    | cons a rs ih => simp only [List.cons_append, spinProd, List.foldr_cons] at ih ⊢; rw [ih]; grind
-  induction P with
-  | nil => simp [mulPoly, WalshPoly.eval]
-  | cons a rest ih =>
-    simp only [mulPoly, List.flatMap_cons, eval_walshPoly_append]
-    change WalshPoly.eval (Q.map (fun b => (a.1 * b.1, a.2 ++ b.2))) row +
-        WalshPoly.eval (mulPoly rest Q) row =
-      (a.1 * spinProd a.2 row + WalshPoly.eval rest row) * WalshPoly.eval Q row
-    rw [ih]
-    have hmap : ∀ R : WalshPoly,
-        WalshPoly.eval (R.map (fun b => (a.1 * b.1, a.2 ++ b.2))) row =
-          a.1 * spinProd a.2 row * WalshPoly.eval R row := by
-      intro R; induction R with
-      | nil => simp [WalshPoly.eval]
-      | cons b qs ihq =>
-        simp only [List.map_cons, WalshPoly.eval, List.foldr_cons] at ihq ⊢
-        rw [ihq, hprod]; grind
-    rw [hmap Q]; grind
-
 private theorem clusterBlock_specs (b : ClusterBlock) :
     (∀ t ∈ clusterBlockBasePoly b, StrictlyIncreasing t.2 ∧ b.order ≤ t.2.length ∧
       ∀ r ∈ t.2, b.leftSite ≤ r ∧ r ≤ b.rightSite) ∧
@@ -3578,9 +2695,9 @@ private theorem clusterPolys_spec {B : List ClusterBlock} (hg : ClusterGap3 B) :
       exact ⟨h1, by simpa [clusterOrder] using h2,
         fun b' hb' r hr => by simp at hb'; subst hb'; exact (h3 r hr).1,
         fun r hr => ⟨b, by simp, (h3 r hr).2⟩⟩
-    · intro row; rw [clusterBasePoly, eval_mulPoly_loc, eval_clusterBlockBasePoly]
+    · intro row; rw [clusterBasePoly, eval_mulPoly, eval_clusterBlockBasePoly]
       simp [clusterBasePoly, WalshPoly.eval, clusterEval, spinProd]
-    · intro row; rw [clusterStepPoly, eval_mulPoly_loc, eval_clusterBlockStepPoly]
+    · intro row; rw [clusterStepPoly, eval_mulPoly, eval_clusterBlockStepPoly]
       simp [clusterStepPoly, WalshPoly.eval, clusterEval, spinProd]
   | cons b c rest hgap _ ih =>
     obtain ⟨hb1, hb2⟩ := clusterBlock_specs b
@@ -3593,7 +2710,7 @@ private theorem clusterPolys_spec {B : List ClusterBlock} (hg : ClusterGap3 B) :
       obtain ⟨ha_inc, ha_len, ha_bd⟩ := hb1 a ha
       obtain ⟨he_inc, he_len, he_lo, he_hi⟩ := hr1 e he
       have he_lo' := he_lo c rfl
-      refine ⟨strictlyIncreasing_append_loc ha_inc he_inc
+      refine ⟨strictlyIncreasing_append ha_inc he_inc
           (fun x hx y hy => by have := (ha_bd x hx).2; have := he_lo' y hy; omega),
         by simp only [List.length_append, clusterOrder] at he_len ⊢; omega,
         fun b' hb' r hr => by
@@ -3614,7 +2731,7 @@ private theorem clusterPolys_spec {B : List ClusterBlock} (hg : ClusterGap3 B) :
       obtain ⟨ha_inc, ha_len, ha_bd⟩ := hb2 a ha
       obtain ⟨he_inc, he_len, he_lo, he_hi⟩ := hr2 e he
       have he_lo' := he_lo c rfl
-      refine ⟨strictlyIncreasing_append_loc ha_inc he_inc
+      refine ⟨strictlyIncreasing_append ha_inc he_inc
           (fun x hx y hy => by have := (ha_bd x hx).2; have := he_lo' y hy; omega),
         by simp only [List.length_append, clusterOrder] at he_len ⊢; omega,
         fun b' hb' r hr => by
@@ -3629,10 +2746,10 @@ private theorem clusterPolys_spec {B : List ClusterBlock} (hg : ClusterGap3 B) :
           · exact ⟨b, by simp, (ha_bd r h1).2⟩
           · obtain ⟨b', hb', hrb⟩ := he_hi r h2; exact ⟨b', by simp [hb'], hrb⟩⟩
     · intro row
-      rw [clusterBasePoly, eval_mulPoly_loc, eval_clusterBlockBasePoly, he1]
+      rw [clusterBasePoly, eval_mulPoly, eval_clusterBlockBasePoly, he1]
       simp [clusterEval]
     · intro row
-      rw [clusterStepPoly, eval_mulPoly_loc, eval_clusterBlockStepPoly, he2]
+      rw [clusterStepPoly, eval_mulPoly, eval_clusterBlockStepPoly, he2]
       simp only [clusterEval, List.foldr_cons, List.length_cons, Int.pow_succ]
       grind
 

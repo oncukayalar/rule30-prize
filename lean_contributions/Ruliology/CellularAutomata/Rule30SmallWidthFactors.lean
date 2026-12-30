@@ -55,89 +55,14 @@ open Ruliology.CellularAutomata.Rule30QuadraticFactors
    quadratic_all_width_all_lag_factor_classification)
 open Ruliology.CellularAutomata.Rule30CubicFactors
   (iterBoolDeriv HasDegreeAtMost reversible_is_local_factor reversible_comp_local_factor
-   pattRule pattInv patt_cubic_non_iterate_factor evolRule)
+   pattRule pattInv patt_cubic_non_iterate_factor evolRule
+   boolDeriv_xor iterBoolDeriv_xor iterBoolDeriv_const iterBoolDeriv_xor_const
+   iterBoolDeriv_zero_of_indep piB_one_shiftCommutes piB_one_originLocal)
 
 /-! ## Section 1: Private local-rule and derivative helpers -/
 
-private theorem boolDeriv_xor {w : Nat} (i : Fin w) (f g : (Fin w → Bool) → Bool)
-    (u : Fin w → Bool) :
-    boolDeriv w i (fun v => xor (f v) (g v)) u = xor (boolDeriv w i f u) (boolDeriv w i g u) := by
-  unfold boolDeriv
-  dsimp only
-  cases f u <;> cases g u <;> cases f (flipAtFin w i u) <;> cases g (flipAtFin w i u) <;> rfl
-
-private theorem iterBoolDeriv_xor {w : Nat} (coords : List (Fin w)) (f g : (Fin w → Bool) → Bool)
-    (u : Fin w → Bool) :
-    iterBoolDeriv w coords (fun v => xor (f v) (g v)) u =
-      xor (iterBoolDeriv w coords f u) (iterBoolDeriv w coords g u) := by
-  induction coords generalizing u with
-  | nil => rfl
-  | cons i is ih =>
-    change boolDeriv w i (iterBoolDeriv w is (fun v => xor (f v) (g v))) u = _
-    have hfun : iterBoolDeriv w is (fun v => xor (f v) (g v)) =
-        fun v => xor (iterBoolDeriv w is f v) (iterBoolDeriv w is g v) := funext ih
-    rw [hfun, boolDeriv_xor]
-    rfl
-
-private theorem iterBoolDeriv_const {w : Nat} (coords : List (Fin w)) (hne : coords ≠ [])
-    (c : Bool) (u : Fin w → Bool) :
-    iterBoolDeriv w coords (fun _ => c) u = false := by
-  induction coords generalizing u with
-  | nil => exact False.elim (hne rfl)
-  | cons i is ih =>
-    cases is with
-    | nil => exact Bool.xor_self c
-    | cons j js =>
-      have hfun : iterBoolDeriv w (j :: js) (fun _ => c) = fun _ => false :=
-        funext (ih (by simp))
-      change boolDeriv w i (iterBoolDeriv w (j :: js) (fun _ => c)) u = false
-      rw [hfun]
-      rfl
-
-private theorem iterBoolDeriv_xor_const {w : Nat} (coords : List (Fin w)) (hne : coords ≠ [])
-    (f : (Fin w → Bool) → Bool) (c : Bool) (u : Fin w → Bool) :
-    iterBoolDeriv w coords (fun v => xor (f v) c) u = iterBoolDeriv w coords f u := by
-  rw [iterBoolDeriv_xor, iterBoolDeriv_const coords hne c u, Bool.xor_false]
-
-private theorem iterBoolDeriv_zero_of_indep {w : Nat} (coords : List (Fin w))
-    (f : (Fin w → Bool) → Bool) (k : Fin w) (hk : k ∈ coords)
-    (hind : ∀ v, f (flipAtFin w k v) = f v) (u : Fin w → Bool) :
-    iterBoolDeriv w coords f u = false := by
-  induction coords generalizing u with
-  | nil => cases hk
-  | cons i is ih =>
-    rcases List.mem_cons.mp hk with rfl | hmem
-    · have hinner : ∀ v, iterBoolDeriv w is f (flipAtFin w k v) = iterBoolDeriv w is f v := by
-        clear u ih hk
-        induction is with
-        | nil => exact hind
-        | cons j js ihj =>
-          intro v
-          change xor (iterBoolDeriv w js f (flipAtFin w k v))
-                     (iterBoolDeriv w js f (flipAtFin w j (flipAtFin w k v))) =
-                 xor (iterBoolDeriv w js f v)
-                     (iterBoolDeriv w js f (flipAtFin w j v))
-          rw [flipAtFin_comm w j k v, ihj v, ihj (flipAtFin w j v)]
-      change xor (iterBoolDeriv w is f u) (iterBoolDeriv w is f (flipAtFin w k u)) = false
-      rw [hinner u, Bool.xor_self]
-    · change xor (iterBoolDeriv w is f u) (iterBoolDeriv w is f (flipAtFin w i u)) = false
-      rw [ih hmem u, ih hmem (flipAtFin w i u)]
-      rfl
-
-private theorem piB_one_shiftCommutes {w : Nat} (Phi : (Fin w → Bool) → Bool) :
-    ShiftCommutes (PiB 1 Phi) := by
-  intro d x i
-  unfold PiB shiftCfg
-  congr 1; funext j; congr 1; omega
-
-private theorem piB_one_originLocal {w : Nat} (Phi : (Fin w → Bool) → Bool) :
-    OriginLocal (w - 1) (PiB 1 Phi) := by
-  intro x y hag
-  unfold PiB
-  congr 1; funext j
-  exact hag (((1 : Nat) : Int) * 0 + (j.val : Int)) (by omega) (by omega)
-
-private theorem piB_one_eq_ruleList {w : Nat} (Phi : (Fin w → Bool) → Bool)
+/-- Relates `PiB 1 Phi` at site `i` to evaluating `Phi` on the strip starting at `i`. -/
+theorem piB_one_eq_ruleList {w : Nat} (Phi : (Fin w → Bool) → Bool)
     (x : Row) (i : Int) :
     Phi (fun j => (strip x (i * (1 : Nat)) w).getD j.val false) = PiB 1 Phi x i := by
   unfold PiB
@@ -148,7 +73,8 @@ private theorem piB_one_eq_ruleList {w : Nat} (Phi : (Fin w → Bool) → Bool)
       get_strip x (i * (1 : Nat)) w j.val hlen]
   congr 1; omega
 
-private theorem exact_of_local_factor {w k r : Nat} (Phi : (Fin w → Bool) → Bool)
+/-- Every shift-commuting local factor `G` of `evol · k` through `PiB 1 Phi` yields `Exact 1 w k d Phi`. -/
+theorem exact_of_local_factor {w k r : Nat} (Phi : (Fin w → Bool) → Bool)
     (G : (Int → Bool) → (Int → Bool)) (_hLoc : OriginLocal r G)
     (hFac : ∀ x : Int → Bool, PiB 1 Phi (evol x k) = G (PiB 1 Phi x)) :
     Exact 1 w k 0 (fun l => Phi (fun j => l.getD j.val false)) := by
@@ -321,7 +247,7 @@ private theorem pattDihedral_degree_le_three (s : Nat) (rev conj q0 : Bool) :
   have hne : coords ≠ [] := by intro h; rw [h] at hlen; simp at hlen
   unfold pattDihedralRule
   dsimp only
-  rw [iterBoolDeriv_xor_const coords hne _ q0 u, iterBoolDeriv_xor coords]
+  rw [iterBoolDeriv_xor_const (3 * s + 1) coords hne _ q0 u, iterBoolDeriv_xor (3 * s + 1) coords]
   let ptap : Fin (3 * s + 1) := if rev then ⟨2 * s, by omega⟩ else ⟨s, by omega⟩
   let pmid : Fin (3 * s + 1) := if rev then ⟨s, by omega⟩ else ⟨2 * s, by omega⟩
   let p0 : Fin (3 * s + 1) := ⟨0, by omega⟩
@@ -337,7 +263,7 @@ private theorem pattDihedral_degree_le_three (s : Nat) (rev conj q0 : Bool) :
         · exact ⟨b, List.mem_cons_of_mem a (List.mem_cons_self ..), fun hb => hab (hap.trans hb.symm)⟩
         · exact ⟨a, List.mem_cons_self .., hap⟩
       obtain ⟨k, hkmem, hkne⟩ := hpick
-      exact iterBoolDeriv_zero_of_indep (a :: b :: rest) _ k hkmem
+      exact iterBoolDeriv_zero_of_indep (3 * s + 1) (a :: b :: rest) _ k hkmem
         (fun v => by unfold flipAtFin; simp [Ne.symm hkne]) u
   have hcub : iterBoolDeriv (3 * s + 1) coords
       (fun v => xor (v p0) conj && !(xor (v pmid) conj) && xor (v p3) conj) u = false := by
@@ -376,7 +302,7 @@ private theorem pattDihedral_degree_le_three (s : Nat) (rev conj q0 : Bool) :
       have hkmem : k ∈ a :: b :: c :: d :: rest := by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hk4
         rcases hk4 with rfl | rfl | rfl | rfl <;> simp
-      exact iterBoolDeriv_zero_of_indep (a :: b :: c :: d :: rest) _ k hkmem
+      exact iterBoolDeriv_zero_of_indep (3 * s + 1) (a :: b :: c :: d :: rest) _ k hkmem
         (fun v => by
           dsimp only [flipAtFin]
           rw [ite_eq_right (Ne.symm hk0), ite_eq_right (Ne.symm hkm), ite_eq_right (Ne.symm hk3)]) u
@@ -411,10 +337,10 @@ private theorem pattDihedral_not_degree_le_two (s : Nat) (hs : 1 ≤ s) (rev con
   have hfn : pattDihedralRule s rev conj q0 =
       fun v => xor (xor (v ptap) (xor (v p0) conj && !(xor (v pmid) conj) && xor (v p3) conj)) q0 := by
     funext v; unfold pattDihedralRule; dsimp only [ptap, pmid, p0, p3]; cases rev <;> rfl
-  rw [hfn, iterBoolDeriv_xor_const [p0, pmid, p3] (by simp) _ q0,
-      iterBoolDeriv_xor [p0, pmid, p3]] at h0
+  rw [hfn, iterBoolDeriv_xor_const (3 * s + 1) [p0, pmid, p3] (by simp) _ q0,
+      iterBoolDeriv_xor (3 * s + 1) [p0, pmid, p3]] at h0
   have hlin : iterBoolDeriv (3 * s + 1) [p0, pmid, p3] (fun v => v ptap) (fun _ => conj) = false :=
-    iterBoolDeriv_zero_of_indep [p0, pmid, p3] _ p0 (List.mem_cons_self ..)
+    iterBoolDeriv_zero_of_indep (3 * s + 1) [p0, pmid, p3] _ p0 (List.mem_cons_self ..)
       (fun v => by unfold flipAtFin; simp [Ne.symm hne0t]) (fun _ => conj)
   rw [hlin, Bool.false_xor] at h0
   change boolDeriv (3 * s + 1) p0 (boolDeriv (3 * s + 1) pmid (boolDeriv (3 * s + 1) p3
@@ -740,27 +666,33 @@ private theorem stepAfterPatt1_six_bit (a b c d e f : Bool) :
 
 /-! ## Section 4: Binary packing, first-order cylinder sieve, and periodic-ring engine -/
 
-private def bitCons (b : Bool) (r : Nat) : Nat := b.toNat + 2 * r
+/-- Prepends bit `b` as the least significant bit of `r`. -/
+def bitCons (b : Bool) (r : Nat) : Nat := b.toNat + 2 * r
 
-private theorem bitCons_testBit_zero (b : Bool) (r : Nat) :
+/-- Bit `0` of `bitCons b r` equals `b`. -/
+theorem bitCons_testBit_zero (b : Bool) (r : Nat) :
     (bitCons b r).testBit 0 = b := by
   cases b <;> simp [bitCons, Nat.testBit_zero] <;> omega
 
-private theorem bitCons_testBit_succ (b : Bool) (r j : Nat) :
+/-- Bit `j + 1` of `bitCons b r` equals bit `j` of `r`. -/
+theorem bitCons_testBit_succ (b : Bool) (r j : Nat) :
     (bitCons b r).testBit (j + 1) = r.testBit j := by
   rw [Nat.testBit_succ]
   have hdiv : bitCons b r / 2 = r := by cases b <;> simp [bitCons, Bool.toNat] <;> omega
   rw [hdiv]
 
-private theorem bitCons_lt {b : Bool} {r n : Nat} (hr : r < 2 ^ n) :
+/-- If `r < 2 ^ n`, then `bitCons b r < 2 ^ (n + 1)`. -/
+theorem bitCons_lt {b : Bool} {r n : Nat} (hr : r < 2 ^ n) :
     bitCons b r < 2 ^ (n + 1) := by
   rw [Nat.pow_succ]; cases b <;> simp [bitCons, Bool.toNat] <;> omega
 
-private def packBitsFrom (k : Nat) : Nat → (Nat → Bool) → Nat
+/-- Packs `n` Boolean values `f k, ..., f (k + n - 1)` into a natural number. -/
+def packBitsFrom (k : Nat) : Nat → (Nat → Bool) → Nat
   | 0, _ => 0
   | n + 1, f => bitCons (f k) (packBitsFrom (k + 1) n f)
 
-private theorem packBitsFrom_testBit (k n : Nat) (f : Nat → Bool) (j : Nat) (hj : j < n) :
+/-- Bit `j` of `packBitsFrom k n f` equals `f (k + j)` for `j < n`. -/
+theorem packBitsFrom_testBit (k n : Nat) (f : Nat → Bool) (j : Nat) (hj : j < n) :
     (packBitsFrom k n f).testBit j = f (k + j) := by
   induction n generalizing k j with
   | zero => omega
@@ -771,16 +703,19 @@ private theorem packBitsFrom_testBit (k n : Nat) (f : Nat → Bool) (j : Nat) (h
       rw [packBitsFrom, bitCons_testBit_succ, ih (k + 1) j (by omega)]
       congr 1; omega
 
-private theorem packBitsFrom_lt (k n : Nat) (f : Nat → Bool) :
+/-- `packBitsFrom k n f` is strictly less than `2 ^ n`. -/
+theorem packBitsFrom_lt (k n : Nat) (f : Nat → Bool) :
     packBitsFrom k n f < 2 ^ n := by
   induction n generalizing k with
   | zero => simp [packBitsFrom]
   | succ n ih => exact bitCons_lt (ih (k + 1))
 
-private def packRule (w : Nat) (Phi : (Fin w → Bool) → Bool) : Nat :=
+/-- Encodes a width-`w` Boolean rule `Phi` as a `2 ^ w`-bit truth table. -/
+def packRule (w : Nat) (Phi : (Fin w → Bool) → Bool) : Nat :=
   packBitsFrom 0 (2 ^ w) (fun mask => Phi (fun j => mask.testBit j.val))
 
-private theorem testBit_packRule {w : Nat} (Phi : (Fin w → Bool) → Bool) (mask : Nat) :
+/-- Bit `mask` of `packRule w Phi` evaluates `Phi` on the bits of `mask`. -/
+theorem testBit_packRule {w : Nat} (Phi : (Fin w → Bool) → Bool) (mask : Nat) :
     (packRule w Phi).testBit (mask % 2 ^ w) = Phi (fun j => mask.testBit j.val) := by
   have hlt : mask % 2 ^ w < 2 ^ w := Nat.mod_lt _ (Nat.pow_pos (by decide))
   rw [packRule, packBitsFrom_testBit 0 (2 ^ w) _ (mask % 2 ^ w) hlt, Nat.zero_add]
@@ -789,11 +724,13 @@ private theorem testBit_packRule {w : Nat} (Phi : (Fin w → Bool) → Bool) (ma
     rw [Nat.testBit_mod_two_pow]; simp [j.isLt]
   rw [hmod]
 
-private theorem packRule_lt (w : Nat) (Phi : (Fin w → Bool) → Bool) :
+/-- `packRule w Phi` is strictly less than `2 ^ (2 ^ w)`. -/
+theorem packRule_lt (w : Nat) (Phi : (Fin w → Bool) → Bool) :
     packRule w Phi < 2 ^ (2 ^ w) :=
   packBitsFrom_lt 0 (2 ^ w) _
 
-private theorem eq_of_packRule_eq {w : Nat} {Phi1 Phi2 : (Fin w → Bool) → Bool}
+/-- Width-`w` Boolean rules with equal packed truth tables are equal. -/
+theorem eq_of_packRule_eq {w : Nat} {Phi1 Phi2 : (Fin w → Bool) → Bool}
     (h : packRule w Phi1 = packRule w Phi2) : Phi1 = Phi2 := by
   funext u
   let mask := packBitsFrom 0 w (fun j => if h : j < w then u ⟨j, h⟩ else false)
@@ -807,21 +744,25 @@ private theorem eq_of_packRule_eq {w : Nat} {Phi1 Phi2 : (Fin w → Bool) → Bo
   rw [Nat.mod_eq_of_lt hlt, harg] at e1 e2
   rw [← e1, ← e2, h]
 
-private theorem two_pow_pred_mul (w : Nat) (hw : 1 ≤ w) : 2 ^ w = 2 * 2 ^ (w - 1) := by
+/-- For `1 ≤ w`, `2 ^ w = 2 * 2 ^ (w - 1)`. -/
+theorem two_pow_pred_mul (w : Nat) (hw : 1 ≤ w) : 2 ^ w = 2 * 2 ^ (w - 1) := by
   cases w with
   | zero => omega
   | succ w' => simp [Nat.pow_succ, Nat.mul_comm]
 
-private def unpackBoolList : Nat → Nat → List Bool
+/-- Unpacks the lowest `n` bits of `u` into a Boolean list. -/
+def unpackBoolList : Nat → Nat → List Bool
   | 0, _ => []
   | n + 1, u => (u % 2 == 1) :: unpackBoolList n (u / 2)
 
-private theorem unpackBoolList_length (n u : Nat) : (unpackBoolList n u).length = n := by
+/-- `unpackBoolList n u` has length `n`. -/
+theorem unpackBoolList_length (n u : Nat) : (unpackBoolList n u).length = n := by
   induction n generalizing u with
   | zero => rfl
   | succ n ih => simp [unpackBoolList, ih]
 
-private theorem unpackBoolList_getD (n u k : Nat) :
+/-- Entry `k` of `unpackBoolList n u` equals bit `k` of `u` for `k < n`, else `false`. -/
+theorem unpackBoolList_getD (n u k : Nat) :
     (unpackBoolList n u).getD k false = if k < n then u.testBit k else false := by
   induction n generalizing u k with
   | zero => simp [unpackBoolList]
@@ -835,18 +776,21 @@ private theorem unpackBoolList_getD (n u k : Nat) :
       simp only [unpackBoolList, List.getD_cons_succ, ih (u / 2) k,
                  Nat.succ_lt_succ_iff, Nat.testBit_div_two]
 
-private def cntRange (p : Nat → Bool) : Nat → Nat
+/-- Counts indices `u < N` satisfying Boolean predicate `p`. -/
+def cntRange (p : Nat → Bool) : Nat → Nat
   | 0 => 0
   | u + 1 => (cond (p u) 1 0) + cntRange p u
 
-private theorem cntRange_congr {p q : Nat → Bool} {N : Nat}
+/-- `cntRange` depends only on values of `p` strictly below `N`. -/
+theorem cntRange_congr {p q : Nat → Bool} {N : Nat}
     (h : ∀ u, u < N → p u = q u) : cntRange p N = cntRange q N := by
   induction N with
   | zero => rfl
   | succ N ih =>
     rw [cntRange, cntRange, h N (by omega), ih (fun u hu => h u (by omega))]
 
-private theorem cntRange_add (p : Nat → Bool) (a b : Nat) :
+/-- `cntRange` splits additively across `[0, a)` and `[a, a + b)`. -/
+theorem cntRange_add (p : Nat → Bool) (a b : Nat) :
     cntRange p (a + b) = cntRange p a + cntRange (fun u => p (a + u)) b := by
   induction b with
   | zero => simp [cntRange]
@@ -867,7 +811,8 @@ private theorem cntRange_mul_period (p : Nat → Bool) (P q : Nat)
         rw [Nat.succ_mul, show a * P + P + u = P + (a * P + u) by omega, hper, iha]
     rw [Nat.succ_mul, cntRange_add, ih, cntRange_congr (fun u _ => hshift q u), Nat.succ_mul]
 
-private theorem cntRange_not_add (p : Nat → Bool) (N : Nat) :
+/-- Counts of `p` and `!p` over `[0, N)` sum to `N`. -/
+theorem cntRange_not_add (p : Nat → Bool) (N : Nat) :
     cntRange (fun u => Bool.not (p u)) N + cntRange p N = N := by
   induction N with
   | zero => rfl
@@ -915,24 +860,27 @@ private theorem filter_allLists_eq_cntRange (n : Nat) (q : List Bool → Bool) :
         simp [unpackBoolList, show (1 + 2 * u) % 2 = 1 by omega, show (1 + 2 * u) / 2 = u by omega]
       rw [this]
 
-private noncomputable def matchObs : Nat → Nat → Nat → Nat → Nat → Bool
+/-- Checks whether `j` consecutive outputs of truth table `tt` on `u` match the bits of `v`. -/
+def matchObs : Nat → Nat → Nat → Nat → Nat → Bool
   | 0, _, _, _, _ => true
   | j + 1, maskW, tt, u, v =>
       Bool.and (Bool.not (Bool.xor (tt.testBit (Nat.land u maskW)) (v.testBit 0)))
         (matchObs j maskW tt (Nat.shiftRight u 1) (Nat.shiftRight v 1))
 
-private noncomputable def countPre (m maskW tt v : Nat) : Nat → Nat
+/-- Counts input windows `u < N` whose `m`-bit output matches `v`. -/
+def countPre (m maskW tt v : Nat) : Nat → Nat
   | 0 => 0
   | u + 1 => (cond (matchObs m maskW tt u v) 1 0) + countPre m maskW tt v u
 
-private noncomputable def allV (m maskW target uMax tt : Nat) : Nat → Bool
+private def allV (m maskW target uMax tt : Nat) : Nat → Bool
   | 0 => true
   | v + 1 => Bool.and (Nat.beq (countPre m maskW tt v uMax) target) (allV m maskW target uMax tt v)
 
 private theorem bool_eq_eq_not_xor (a b : Bool) : (a == b) = Bool.not (Bool.xor a b) := by
   cases a <;> cases b <;> rfl
 
-private theorem countPre_eq_cntRange (m maskW tt v N : Nat) :
+/-- `countPre` equals `cntRange` of `matchObs`. -/
+theorem countPre_eq_cntRange (m maskW tt v N : Nat) :
     countPre m maskW tt v N = cntRange (fun u => matchObs m maskW tt u v) N := by
   induction N with
   | zero => rfl
@@ -993,7 +941,8 @@ private theorem matchObs_append_w4 (k tt u v : Nat) (b : Bool) (hv : v < 2 ^ k) 
     rw [hvb0, hshrV, hshrU, ih (u / 2) (v / 2) hv', hdiv, Bool.and_assoc]
     rfl
 
-private theorem obsFrom_eq_matchObs (w : Nat) (Phi : (Fin w → Bool) → Bool)
+/-- Compares a length-`r` sliding-block output word to `unpackBoolList r v` via `matchObs`. -/
+theorem obsFrom_eq_matchObs (w : Nat) (Phi : (Fin w → Bool) → Bool)
     (u0 : List Bool) (k r u v : Nat)
     (hbits : ∀ j : Nat, j < r + w - 1 → u0.getD (k + j) false = u.testBit j) :
     (((List.range r).map fun i : Nat =>
@@ -1086,24 +1035,29 @@ private theorem countPre_one_of_exact {w k : Nat} {d : Int} (Phi : (Fin w → Bo
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
   exact h.1
 
-private noncomputable def checkDep0Go (tt n : Nat) : Bool :=
+/-- Scans `n` pairs `(2*s, 1 + 2*s)` of truth table `tt` for dependence on bit `0`. -/
+def checkDep0Go (tt n : Nat) : Bool :=
   Nat.rec false (fun s ih => Bool.or (Bool.xor (tt.testBit (2 * s)) (tt.testBit (1 + 2 * s))) ih) n
 
-private noncomputable def checkDepLastGo (half tt n : Nat) : Bool :=
+/-- Scans `n` pairs `(s, s + half)` of truth table `tt` for dependence on the top bit. -/
+def checkDepLastGo (half tt n : Nat) : Bool :=
   Nat.rec false (fun s ih => Bool.or (Bool.xor (tt.testBit s) (tt.testBit (s + half))) ih) n
 
-private noncomputable def checkLPGo (tt n : Nat) : Bool :=
+/-- Checks whether every pair `(2*s, 1 + 2*s)` of `tt` differs (left-permutivity). -/
+def checkLPGo (tt n : Nat) : Bool :=
   Nat.rec true (fun s ih => Bool.and (Bool.xor (tt.testBit (2 * s)) (tt.testBit (1 + 2 * s))) ih) n
 
-private noncomputable def checkRPGo (half tt n : Nat) : Bool :=
+/-- Checks whether every pair `(s, s + half)` of `tt` differs (right-permutivity). -/
+def checkRPGo (half tt n : Nat) : Bool :=
   Nat.rec true (fun s ih => Bool.and (Bool.xor (tt.testBit s) (tt.testBit (s + half))) ih) n
 
-private noncomputable def checkDep0 (w tt : Nat) : Bool := checkDep0Go tt (2 ^ (w - 1))
-private noncomputable def checkDepLast (w tt : Nat) : Bool := checkDepLastGo (2 ^ (w - 1)) tt (2 ^ (w - 1))
-private noncomputable def checkLP (w tt : Nat) : Bool := checkLPGo tt (2 ^ (w - 1))
-private noncomputable def checkRP (w tt : Nat) : Bool := checkRPGo (2 ^ (w - 1)) tt (2 ^ (w - 1))
+private def checkDep0 (w tt : Nat) : Bool := checkDep0Go tt (2 ^ (w - 1))
+private def checkDepLast (w tt : Nat) : Bool := checkDepLastGo (2 ^ (w - 1)) tt (2 ^ (w - 1))
+private def checkLP (w tt : Nat) : Bool := checkLPGo tt (2 ^ (w - 1))
+private def checkRP (w tt : Nat) : Bool := checkRPGo (2 ^ (w - 1)) tt (2 ^ (w - 1))
 
-private theorem bool_xor_eq_true {a b : Bool} : Bool.xor a b = true ↔ a ≠ b := by
+/-- `Bool.xor a b = true` holds if and only if `a ≠ b`. -/
+theorem bool_xor_eq_true {a b : Bool} : Bool.xor a b = true ↔ a ≠ b := by
   cases a <;> cases b <;> decide
 
 private theorem div_lt_two_eq {m H : Nat} (hm : m < 2 * H) :
@@ -2071,29 +2025,35 @@ private theorem checkW4_sieve_ok : allPow2_w4 15 0 = true := by
   rw [checkW4_lo_ok, show 0 + (1 <<< 14) = 16384 by decide, checkW4_hi_ok]
   rfl
 
-private def ringCfg (L mask : Nat) (i : Int) : Bool :=
+/-- Periodic bi-infinite configuration obtained by repeating the lowest `L` bits of `mask`. -/
+def ringCfg (L mask : Nat) (i : Int) : Bool :=
   mask.testBit (i % (L : Int)).toNat
 
-private def stepRingAux (L mask : Nat) : Nat → Nat → Nat
+/-- Auxiliary loop building the next length-`L` ring state from bit `k` for `n` steps. -/
+def stepRingAux (L mask : Nat) : Nat → Nat → Nat
   | _, 0 => 0
   | k, n + 1 =>
       bitCons (rule (mask.testBit ((k + L - 1) % L)) (mask.testBit k) (mask.testBit ((k + 1) % L)))
         (stepRingAux L mask (k + 1) n)
 
-private def stepRing (L mask : Nat) : Nat := stepRingAux L mask 0 L
+/-- One Rule 30 step on a periodic ring of length `L`. -/
+def stepRing (L mask : Nat) : Nat := stepRingAux L mask 0 L
 
-private theorem stepRingAux_eq (L mask k n : Nat) :
+/-- Bitwise specification of `stepRingAux`. -/
+theorem stepRingAux_eq (L mask k n : Nat) :
     stepRingAux L mask k n = packBitsFrom k n (fun i =>
       rule (mask.testBit ((i + L - 1) % L)) (mask.testBit i) (mask.testBit ((i + 1) % L))) := by
   induction n generalizing k with
   | zero => rfl
   | succ n ih => simp [stepRingAux, packBitsFrom, ih]
 
-private def iterStepRing (L : Nat) : Nat → Nat → Nat
+/-- Iterates `stepRing L` for `k` steps. -/
+def iterStepRing (L : Nat) : Nat → Nat → Nat
   | 0, mask => mask
   | k + 1, mask => stepRing L (iterStepRing L k mask)
 
-private theorem evol_ringCfg (L : Nat) (hL : 0 < L) (mask k : Nat) :
+/-- Rule 30 evolution of `ringCfg L mask` equals `ringCfg L (iterStepRing L k mask)`. -/
+theorem evol_ringCfg (L : Nat) (hL : 0 < L) (mask k : Nat) :
     evol (ringCfg L mask) k = ringCfg L (iterStepRing L k mask) := by
   induction k with
   | zero => rfl
@@ -2136,31 +2096,38 @@ private theorem evol_ringCfg (L : Nat) (hL : 0 < L) (mask k : Nat) :
       rw [hm, ← Int.natCast_emod]; omega
     rw [hLidx, hRidx]
 
-private def winRingAux (L mask i : Nat) : Nat → Nat → Nat
+/-- Auxiliary loop packing a cyclic `n`-bit window starting at `i`. -/
+def winRingAux (L mask i : Nat) : Nat → Nat → Nat
   | _, 0 => 0
   | j, n + 1 => bitCons (mask.testBit ((i + j) % L)) (winRingAux L mask i (j + 1) n)
 
-private def winRing (L w mask i : Nat) : Nat := winRingAux L mask i 0 w
+/-- Packs the cyclic width-`w` window of `mask` starting at `i`. -/
+def winRing (L w mask i : Nat) : Nat := winRingAux L mask i 0 w
 
-private theorem winRingAux_eq (L mask i j n : Nat) :
+/-- Bitwise specification of `winRingAux`. -/
+theorem winRingAux_eq (L mask i j n : Nat) :
     winRingAux L mask i j n = packBitsFrom j n (fun q => mask.testBit ((i + q) % L)) := by
   induction n generalizing j with
   | zero => rfl
   | succ n ih => simp [winRingAux, packBitsFrom, ih]
 
-private def obsRingAux (L w tt mask : Nat) : Nat → Nat → Nat
+/-- Auxiliary loop evaluating truth table `tt` along a ring from position `i`. -/
+def obsRingAux (L w tt mask : Nat) : Nat → Nat → Nat
   | _, 0 => 0
   | i, n + 1 => bitCons (tt.testBit (winRing L w mask i)) (obsRingAux L w tt mask (i + 1) n)
 
-private def obsRing (L w tt mask : Nat) : Nat := obsRingAux L w tt mask 0 L
+/-- Evaluates width-`w` truth table `tt` at every site of a length-`L` ring. -/
+def obsRing (L w tt mask : Nat) : Nat := obsRingAux L w tt mask 0 L
 
-private theorem obsRingAux_eq (L w tt mask i n : Nat) :
+/-- Bitwise specification of `obsRingAux`. -/
+theorem obsRingAux_eq (L w tt mask i n : Nat) :
     obsRingAux L w tt mask i n = packBitsFrom i n (fun q => tt.testBit (winRing L w mask q)) := by
   induction n generalizing i with
   | zero => rfl
   | succ n ih => simp [obsRingAux, packBitsFrom, ih]
 
-private theorem obsRing_testBit {L w : Nat} (_hL : 0 < L) (Phi : (Fin w → Bool) → Bool)
+/-- Bit `i` of `obsRing L w tt mask` equals `PiB 1 Phi (ringCfg L mask) i`. -/
+theorem obsRing_testBit {L w : Nat} (_hL : 0 < L) (Phi : (Fin w → Bool) → Bool)
     (mask i : Nat) (hi : i < L) :
     (obsRing L w (packRule w Phi) mask).testBit i =
       Phi (fun j => (strip (ringCfg L mask) (i : Int) w).getD j.val false) := by
@@ -2181,21 +2148,24 @@ private theorem obsRing_testBit {L w : Nat} (_hL : 0 < L) (Phi : (Fin w → Bool
   rw [hm]
   rfl
 
-private def checkOrbitSteps (L w tt : Nat) : Nat → Nat → Nat → Bool
+/-- Checks that two ring orbits share equal observations for steps `1..n`. -/
+def checkOrbitSteps (L w tt : Nat) : Nat → Nat → Nat → Bool
   | 0, _, _ => true
   | n + 1, cx, cy =>
     let nx := stepRing L cx
     let ny := stepRing L cy
     (obsRing L w tt nx != obsRing L w tt ny) && checkOrbitSteps L w tt n nx ny
 
-private def checkOrbit (L w tt xMask yMask pre per : Nat) : Bool :=
+/-- Checks that two length-`L` rings agree initially and disagree after `pre` or `per` steps. -/
+def checkOrbit (L w tt xMask yMask pre per : Nat) : Bool :=
   (1 ≤ pre) && (1 ≤ per) &&
   (obsRing L w tt xMask == obsRing L w tt yMask) &&
   checkOrbitSteps L w tt (pre + per - 1) xMask yMask &&
   (iterStepRing L (pre + per) xMask == iterStepRing L pre xMask) &&
   (iterStepRing L (pre + per) yMask == iterStepRing L pre yMask)
 
-private theorem checkOrbitSteps_spec (L w tt n cx cy : Nat)
+/-- Soundness of `checkOrbitSteps` on ring observation words. -/
+theorem checkOrbitSteps_spec (L w tt n cx cy : Nat)
     (h : checkOrbitSteps L w tt n cx cy = true) (s : Nat) (hs1 : 1 ≤ s) (hsn : s ≤ n) :
     obsRing L w tt (iterStepRing L s cx) ≠ obsRing L w tt (iterStepRing L s cy) := by
   induction n generalizing s cx cy with
@@ -2216,7 +2186,8 @@ private theorem checkOrbitSteps_spec (L w tt n cx cy : Nat)
         rw [hiter (s'' + 1) cx, hiter (s'' + 1) cy]
         exact ih (stepRing L cx) (stepRing L cy) h.2 (s'' + 1) (by omega) (by omega)
 
-private theorem iterStepRing_reduce (L pre per k m : Nat) (_hper : 1 ≤ per)
+/-- Reduces `iterStepRing L k mask` modulo a detected orbit transient and period. -/
+theorem iterStepRing_reduce (L pre per k m : Nat) (_hper : 1 ≤ per)
     (hcyc : iterStepRing L (pre + per) m = iterStepRing L pre m) :
     iterStepRing L k m = iterStepRing L (if k < pre then k else pre + (k - pre) % per) m := by
   have hadd : ∀ a b, iterStepRing L (a + b) m = iterStepRing L a (iterStepRing L b m) := by
@@ -2246,7 +2217,8 @@ private theorem iterStepRing_reduce (L pre per k m : Nat) (_hper : 1 ≤ per)
       _ = iterStepRing L ((k - pre) % per + pre) m := (hadd _ _).symm
       _ = iterStepRing L (pre + (k - pre) % per) m := by rw [Nat.add_comm]
 
-private theorem checkOrbit_refutes_exact {L w k : Nat} {d : Int}
+/-- A passing `checkOrbit` witness refutes `Exact 1 w k d Phi`. -/
+theorem checkOrbit_refutes_exact {L w k : Nat} {d : Int}
     (hL : 0 < L) (hk : 1 ≤ k) (Phi : (Fin w → Bool) → Bool)
     (xMask yMask pre per : Nat)
     (hChk : checkOrbit L w (packRule w Phi) xMask yMask pre per = true) :
@@ -2398,7 +2370,7 @@ private theorem stepAfterPatt1_degree_three :
         have hkmem : k ∈ a :: b :: c :: d :: rest := by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hk4
           rcases hk4 with rfl | rfl | rfl | rfl <;> simp
-        exact iterBoolDeriv_zero_of_indep (a :: b :: c :: d :: rest) f k hkmem
+        exact iterBoolDeriv_zero_of_indep 5 (a :: b :: c :: d :: rest) f k hkmem
           (fun v => hind v k hk0 hk1 hk2) u
       have hfn : stepAfterPatt1 =
           fun v => xor (v ⟨1, by omega⟩)
@@ -2408,8 +2380,8 @@ private theorem stepAfterPatt1_degree_three :
                   (xor (v ⟨0, by omega⟩ && !(v ⟨2, by omega⟩) && v ⟨3, by omega⟩)
                        (v ⟨1, by omega⟩ && !(v ⟨3, by omega⟩) && v ⟨4, by omega⟩))))) :=
         funext stepAfterPatt1_anf
-      rw [hfn, iterBoolDeriv_xor, iterBoolDeriv_xor, iterBoolDeriv_xor,
-          iterBoolDeriv_xor, iterBoolDeriv_xor]
+      rw [hfn, iterBoolDeriv_xor 5, iterBoolDeriv_xor 5, iterBoolDeriv_xor 5,
+          iterBoolDeriv_xor 5, iterBoolDeriv_xor 5]
       rw [hz3 ⟨1, by omega⟩ ⟨1, by omega⟩ ⟨1, by omega⟩ _
             (fun v k h1 _ _ => by dsimp only [flipAtFin]; rw [ite_eq_right (Ne.symm h1)]),
           hz3 ⟨2, by omega⟩ ⟨2, by omega⟩ ⟨2, by omega⟩ _
@@ -2586,7 +2558,8 @@ theorem local_factors_not_closed_under_comp :
 
 /-! ## Section 5: Small-width all-lag classification (`1 ≤ w ≤ 4`) -/
 
-private theorem negRule_properties {w k : Nat} {d : Int} (hw : 1 ≤ w)
+/-- Complementing `Phi` preserves `MinimalSpan`, `Exact`, left-permutivity, and non-iterateness. -/
+theorem negRule_properties {w k : Nat} {d : Int} (hw : 1 ≤ w)
     (Phi : (Fin w → Bool) → Bool) :
     let Phi' : (Fin w → Bool) → Bool := fun u => !(Phi u)
     (MinimalSpan hw Phi' ↔ MinimalSpan hw Phi) ∧

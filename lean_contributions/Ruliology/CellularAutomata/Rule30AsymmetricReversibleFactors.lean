@@ -39,9 +39,9 @@ Structural theory of reversible Boolean sliding-block local factors of Rule 30
    and `cascadeInvRule m s q0` is its unique minimal-span shifted local inverse (giving span gap
    `(m - 1) * s` in both directions). For `m ≥ 2`, `cascadeRule m s q0` is neither left- nor
    right-permutive, is not involutive up to any spatial shift, differs from every shifted Rule 30
-   iterate, and is a local factor of `evol · k` at every lag `k ≥ 1`.
+   iterate, and is a local factor of `evol · k` at every lag `k`.
 4. Filling the left-permutive even-degree gap (`all_degree_even_gap_filled_by_reversible_factors`):
-   for every degree `d ≥ 3` and lag `k ≥ 1`, `cascadeRule (d - 2) 1 false` gives a contiguous
+   for every degree `d ≥ 3` and lag `k`, `cascadeRule (d - 2) 1 false` gives a contiguous
    width-`(d + 1)` minimal-span non-permutive reversible local factor of `evol · k` of exact ANF
    degree `d` and minimal local-inverse width `2 * d - 2`, complementing
    `Rule30CubicFactors.no_left_permutive_even_degree_ge_four`.
@@ -65,7 +65,10 @@ open Ruliology.CellularAutomata.Rule30QuadraticFactors
   (flipAtFin boolDeriv flipAtFin_comm boolDeriv_comm)
 open Ruliology.CellularAutomata.Rule30LinearComplexity (DistinctList)
 open Ruliology.CellularAutomata.Rule30CubicFactors
-  (iterBoolDeriv HasDegreeAtMost reversible_is_local_factor)
+  (iterBoolDeriv HasDegreeAtMost reversible_is_local_factor
+   local_at_site shiftCommutes_comp originLocal_comp piB_one_shiftCommutes
+   piB_one_originLocal distinctList_map_inj boolDeriv_xor iterBoolDeriv_xor
+   iterBoolDeriv_const iterBoolDeriv_xor_const iterBoolDeriv_zero_of_indep)
 
 /-! ## Section 1: Finite-ring surjectivity and inverse-span rigidity -/
 
@@ -299,40 +302,6 @@ private theorem periodic_ofBlock_toBlock {N : Nat} (hN : 1 ≤ N) {x : Int → B
         = x (j % (N : Int) - (N : Int) * (m : Int)) := (hsub_nat (j % (N : Int)) m).symm
       _ = x j := congrArg x (by rw [← hrew, ← hm, ← hdiv])
 
-private theorem shiftCommutes_comp {F H : (Int → Bool) → (Int → Bool)}
-    (hF : ShiftCommutes F) (hH : ShiftCommutes H) :
-    ShiftCommutes (fun x => F (H x)) := by
-  intro d x i
-  dsimp only
-  have hHd : H (shiftCfg d x) = shiftCfg d (H x) := funext (hH d x)
-  rw [hHd]
-  exact hF d (H x) i
-
-private theorem local_at_site {r : Nat} {F : (Int → Bool) → (Int → Bool)}
-    (hSC : ShiftCommutes F) (hLoc : OriginLocal r F)
-    {x y : Int → Bool} (i : Int)
-    (hag : ∀ j : Int, i - (r : Int) ≤ j → j ≤ i + (r : Int) → x j = y j) :
-    F x i = F y i := by
-  have hx : F x i = F (shiftCfg i x) 0 := by
-    have h := hSC i x 0
-    unfold shiftCfg at h
-    rw [Int.zero_add] at h
-    exact h.symm
-  have hy : F y i = F (shiftCfg i y) 0 := by
-    have h := hSC i y 0
-    unfold shiftCfg at h
-    rw [Int.zero_add] at h
-    exact h.symm
-  rw [hx, hy]
-  exact hLoc _ _ (fun j hj1 hj2 => hag (j + i) (by omega) (by omega))
-
-private theorem originLocal_comp {rF rH : Nat} {F H : (Int → Bool) → (Int → Bool)}
-    (hLocF : OriginLocal rF F) (hSH : ShiftCommutes H) (hLocH : OriginLocal rH H) :
-    OriginLocal (rF + rH) (fun x => F (H x)) := by
-  intro x y hag
-  exact hLocF _ _ (fun j hj1 hj2 =>
-    local_at_site hSH hLocH j (fun q hq1 hq2 => hag q (by omega) (by omega)))
-
 /-- Every shift-commuting local map `M` on `Int → Bool` that admits a shift-commuting local left
 inverse `Minv` also has `Minv` as its right inverse. -/
 theorem shift_local_left_inv_imp_right_inv
@@ -411,20 +380,6 @@ theorem shift_local_left_inv_imp_right_inv
   dsimp only [y0, shiftCfg]
   rw [Int.zero_add]
 
-private theorem piB_one_shiftCommutes {w : Nat} (Phi : (Fin w → Bool) → Bool) :
-    ShiftCommutes (PiB 1 Phi) := by
-  intro d x i
-  unfold PiB shiftCfg
-  congr 1; funext j; congr 1; omega
-
-private theorem piB_one_originLocal {w : Nat} (Phi : (Fin w → Bool) → Bool) :
-    OriginLocal w (PiB 1 Phi) := by
-  intro x y hag
-  unfold PiB
-  apply congrArg Phi
-  funext j
-  exact hag (((1 : Nat) : Int) * 0 + (j.val : Int)) (by omega) (by omega)
-
 private theorem shifted_piB_shiftCommutes {w : Nat} (Psi : (Fin w → Bool) → Bool) (sh : Int) :
     ShiftCommutes (fun y i => PiB 1 Psi y (i - sh)) := by
   intro d y i
@@ -450,7 +405,7 @@ private theorem shifted_inverse_agree {w1 w2 w' : Nat}
     ∀ y : Int → Bool, PiB 1 Theta y 0 = PiB 1 Psi y (sh' - sh) := by
   let Minv : (Int → Bool) → (Int → Bool) := fun y i => PiB 1 Psi y (i - sh)
   have hRight : ∀ y : Int → Bool, PiB 1 Phi (Minv y) = y :=
-    shift_local_left_inv_imp_right_inv w1 (sh.natAbs + w2) (PiB 1 Phi) Minv
+    shift_local_left_inv_imp_right_inv (w1 - 1) (sh.natAbs + w2) (PiB 1 Phi) Minv
       (piB_one_shiftCommutes Phi) (piB_one_originLocal Phi)
       (shifted_piB_shiftCommutes Psi sh) (shifted_piB_originLocal Psi sh)
       (fun x => funext (hLeft x))
@@ -1252,7 +1207,7 @@ theorem cascade_two_sided_inverse (m s : Nat) (hm : 1 ≤ m) (_hs : 1 ≤ s) (q0
         (fun j => PiB 1 (cascadeInvRule m s q0) y (j - (((m + 1) * s : Nat) : Int))) i = y i := by
     intro y
     have h := shift_local_left_inv_imp_right_inv
-      ((m + 2) * s + 1) ((((m + 1) * s : Nat) : Int).natAbs + ((2 * m + 1) * s + 1))
+      ((m + 2) * s + 1 - 1) ((((m + 1) * s : Nat) : Int).natAbs + ((2 * m + 1) * s + 1))
       (PiB 1 (cascadeRule m s q0))
       (fun z j => PiB 1 (cascadeInvRule m s q0) z (j - (((m + 1) * s : Nat) : Int)))
       (piB_one_shiftCommutes _) (piB_one_originLocal _)
@@ -1271,14 +1226,6 @@ private theorem mul_s_zero_ne (a s : Nat) (hs : 1 ≤ s) (h : a ≠ 0) : a * s �
 
 private theorem s_ne_mul (b s : Nat) (hs : 1 ≤ s) (h : 1 ≠ b) : s ≠ b * s := by
   have := mul_s_ne 1 b s hs h; simpa using this
-
-private theorem distinct_map_inj {α β : Type} (g : α → β) (hinj : ∀ a b, g a = g b → a = b) :
-    ∀ l : List α, DistinctList l → DistinctList (l.map g)
-  | [], .nil => .nil
-  | a :: as, .cons hnin hdas =>
-    .cons (fun hm => by
-      rcases List.mem_map.mp hm with ⟨b, hb, hgb⟩
-      exact hnin (hinj b a hgb ▸ hb)) (distinct_map_inj g hinj as hdas)
 
 private theorem distinct_finRange (n : Nat) : DistinctList (List.finRange n) := by
   have hconv : ∀ {α : Type} (l : List α), l.Nodup → DistinctList l := by
@@ -1446,65 +1393,6 @@ private theorem cascadeInvRule_minimalSpan (m s : Nat) (hm : 1 ≤ m) (hs : 1 �
     · rw [hshift, hshift]
       simp only [hcancel, hright_false, hright_true, ne_eq, Bool.false_eq_true, not_false_eq_true]
 
-private theorem boolDeriv_xor_local (w : Nat) (i : Fin w) (f g : (Fin w → Bool) → Bool)
-    (u : Fin w → Bool) :
-    boolDeriv w i (fun v => xor (f v) (g v)) u = xor (boolDeriv w i f u) (boolDeriv w i g u) := by
-  unfold boolDeriv; dsimp only
-  cases f u <;> cases g u <;> cases f (flipAtFin w i u) <;> cases g (flipAtFin w i u) <;> rfl
-
-private theorem iterBoolDeriv_xor_local (w : Nat) (coords : List (Fin w))
-    (f g : (Fin w → Bool) → Bool) (u : Fin w → Bool) :
-    iterBoolDeriv w coords (fun v => xor (f v) (g v)) u =
-      xor (iterBoolDeriv w coords f u) (iterBoolDeriv w coords g u) := by
-  induction coords generalizing u with
-  | nil => rfl
-  | cons i is ih =>
-    change boolDeriv w i (iterBoolDeriv w is (fun v => xor (f v) (g v))) u = _
-    have hfun : iterBoolDeriv w is (fun v => xor (f v) (g v)) =
-        fun v => xor (iterBoolDeriv w is f v) (iterBoolDeriv w is g v) := funext ih
-    rw [hfun, boolDeriv_xor_local]; rfl
-
-private theorem iterBoolDeriv_const_local (w : Nat) (coords : List (Fin w)) (hne : coords ≠ [])
-    (c : Bool) (u : Fin w → Bool) :
-    iterBoolDeriv w coords (fun _ => c) u = false := by
-  induction coords generalizing u with
-  | nil => exact False.elim (hne rfl)
-  | cons i is ih =>
-    cases is with
-    | nil => change xor c c = false; exact Bool.xor_self c
-    | cons j js =>
-      have hfun : iterBoolDeriv w (j :: js) (fun _ => c) = fun _ => false := funext (ih (by simp))
-      change boolDeriv w i (iterBoolDeriv w (j :: js) (fun _ => c)) u = false
-      rw [hfun]; rfl
-
-private theorem iterBoolDeriv_xor_const_local (w : Nat) (coords : List (Fin w)) (hne : coords ≠ [])
-    (f : (Fin w → Bool) → Bool) (c : Bool) (u : Fin w → Bool) :
-    iterBoolDeriv w coords (fun v => xor (f v) c) u = iterBoolDeriv w coords f u := by
-  rw [iterBoolDeriv_xor_local, iterBoolDeriv_const_local w coords hne c u, Bool.xor_false]
-
-private theorem iterBoolDeriv_zero_of_indep_local (w : Nat) (coords : List (Fin w))
-    (f : (Fin w → Bool) → Bool) (k : Fin w) (hk : k ∈ coords)
-    (hind : ∀ v, f (flipAtFin w k v) = f v) (u : Fin w → Bool) :
-    iterBoolDeriv w coords f u = false := by
-  induction coords generalizing u with
-  | nil => cases hk
-  | cons i is ih =>
-    rcases List.mem_cons.mp hk with rfl | hmem
-    · have hinner : ∀ v, iterBoolDeriv w is f (flipAtFin w k v) = iterBoolDeriv w is f v := by
-        clear u ih hk
-        induction is with
-        | nil => exact hind
-        | cons j js ihj =>
-          intro v
-          change xor (iterBoolDeriv w js f (flipAtFin w k v))
-                     (iterBoolDeriv w js f (flipAtFin w j (flipAtFin w k v))) =
-                 xor (iterBoolDeriv w js f v) (iterBoolDeriv w js f (flipAtFin w j v))
-          rw [flipAtFin_comm w j k v, ihj v, ihj (flipAtFin w j v)]
-      change xor (iterBoolDeriv w is f u) (iterBoolDeriv w is f (flipAtFin w k u)) = false
-      rw [hinner u, Bool.xor_self]
-    · change xor (iterBoolDeriv w is f u) (iterBoolDeriv w is f (flipAtFin w i u)) = false
-      rw [ih hmem u, ih hmem (flipAtFin w i u)]; rfl
-
 private theorem iterBoolDeriv_flip_pull_front {w : Nat} (k : Fin w) :
     ∀ (coords : List (Fin w)), DistinctList coords → k ∈ coords →
       ∃ rest : List (Fin w),
@@ -1643,10 +1531,10 @@ private theorem iterBoolDeriv_foldr_xor {w : Nat} (coords : List (Fin w)) :
   | [], u => by
     cases coords with
     | nil => rfl
-    | cons i is => exact iterBoolDeriv_const_local w (i :: is) (by simp) false u
+    | cons i is => exact iterBoolDeriv_const w (i :: is) (by simp) false u
   | p :: ps, u => by
     dsimp only [List.foldr]
-    rw [iterBoolDeriv_xor_local, iterBoolDeriv_foldr_xor coords ps u]
+    rw [iterBoolDeriv_xor, iterBoolDeriv_foldr_xor coords ps u]
 
 private def eqVecBool (w : Nat) (v target : Fin w → Bool) : Bool :=
   (List.finRange w).all fun q => v q == target q
@@ -1874,14 +1762,14 @@ theorem cascade_exact_degree (m s : Nat) (hm : 1 ≤ m) (hs : 1 ≤ s) (q0 : Boo
         · exact ⟨b, List.mem_cons_of_mem a (List.mem_cons_self ..), fun hb => hab (hap.trans hb.symm)⟩
         · exact ⟨a, List.mem_cons_self .., hap⟩
       obtain ⟨k, hkmem, hkne⟩ := hpick
-      exact iterBoolDeriv_zero_of_indep_local W (a :: b :: rest) _ k hkmem
+      exact iterBoolDeriv_zero_of_indep W (a :: b :: rest) _ k hkmem
         (fun v => by unfold flipAtFin; simp [Ne.symm hkne]) u
   constructor
   · intro coords hd hlen u
     have hne : coords ≠ [] := by intro h; rw [h] at hlen; simp at hlen
     have hfn := funext (cascadeRule_eq_xor_clauses m s q0)
-    rw [hfn, iterBoolDeriv_xor_const_local W coords hne _ q0 u,
-        iterBoolDeriv_xor_local W coords,
+    rw [hfn, iterBoolDeriv_xor_const W coords hne _ q0 u,
+        iterBoolDeriv_xor W coords,
         hlin_zero coords ⟨s, s_lt_mul (m + 2) s (by omega)⟩ u hd (by omega),
         Bool.false_xor,
         iterBoolDeriv_foldr_xor coords ((List.finRange m).map (cascadeClause m s)) u]
@@ -1892,7 +1780,7 @@ theorem cascade_exact_degree (m s : Nat) (hm : 1 ≤ m) (hs : 1 ≤ s) (q0 : Boo
       by_cases hlt : r0.val + 1 < m
       · have hlen_supp : supp.length < coords.length := by simp [supp]; omega
         obtain ⟨k, hk_c, hk_not⟩ := exists_not_mem_of_lt_length coords supp hd hlen_supp
-        apply iterBoolDeriv_zero_of_indep_local W coords _ k hk_c _ u
+        apply iterBoolDeriv_zero_of_indep W coords _ k hk_c _ u
         intro v
         apply cascadeClause_indep m s r0 k
         intro j hj heq
@@ -1901,7 +1789,7 @@ theorem cascade_exact_degree (m s : Nat) (hm : 1 ≤ m) (hs : 1 ≤ s) (q0 : Boo
       · have hr_eq : r0.val = m - 1 := by omega
         by_cases hout : ∃ k ∈ coords, k ∉ supp
         · obtain ⟨k, hk_c, hk_not⟩ := hout
-          apply iterBoolDeriv_zero_of_indep_local W coords _ k hk_c _ u
+          apply iterBoolDeriv_zero_of_indep W coords _ k hk_c _ u
           intro v
           apply cascadeClause_indep m s r0 k
           intro j hj heq
@@ -1925,7 +1813,7 @@ theorem cascade_exact_degree (m s : Nat) (hm : 1 ≤ m) (hs : 1 ≤ s) (q0 : Boo
             (List.finRange m).map fun j => ⟨(j.val + 1) * s, mul_s_lt _ _ s (by omega)⟩
           have hMne : M ≠ [] := by intro h; have := congrArg List.length h; simp [M] at this; omega
           have hMdis : DistinctList M :=
-            distinct_map_inj (fun j : Fin m => (⟨(j.val + 1) * s, mul_s_lt _ _ s (by omega)⟩ : Fin W))
+            distinctList_map_inj (fun j : Fin m => (⟨(j.val + 1) * s, mul_s_lt _ _ s (by omega)⟩ : Fin W))
               (fun a b hab => by
                 have hv := congrArg Fin.val hab; dsimp only at hv
                 exact Fin.ext (Nat.succ.inj (Nat.eq_of_mul_eq_mul_right (by omega) hv)))
@@ -2002,7 +1890,7 @@ theorem cascade_exact_degree (m s : Nat) (hm : 1 ≤ m) (hs : 1 ≤ s) (q0 : Boo
         fun j => ⟨(j.val + 2) * s, mul_s_lt _ _ s (by omega)⟩
     have hlen : coords.length = (m + 1) + 1 := by simp [coords]
     have hdis : DistinctList coords := by
-      refine .cons ?_ (distinct_map_inj
+      refine .cons ?_ (distinctList_map_inj
         (fun j : Fin (m + 1) => (⟨(j.val + 2) * s, mul_s_lt _ _ s (by omega)⟩ : Fin W))
         (fun a b hab => by
           have hv := congrArg Fin.val hab; dsimp only at hv
@@ -2015,8 +1903,8 @@ theorem cascade_exact_degree (m s : Nat) (hm : 1 ≤ m) (hs : 1 ≤ s) (q0 : Boo
     have hzero := hDeg coords hdis hlen (fun _ => false)
     have hne : coords ≠ [] := by intro h; rw [h] at hlen; simp at hlen
     have hfn := funext (cascadeRule_eq_xor_clauses m s q0)
-    rw [hfn, iterBoolDeriv_xor_const_local W coords hne _ q0,
-        iterBoolDeriv_xor_local W coords,
+    rw [hfn, iterBoolDeriv_xor_const W coords hne _ q0,
+        iterBoolDeriv_xor W coords,
         hlin_zero coords ⟨s, s_lt_mul (m + 2) s (by omega)⟩ (fun _ => false) hdis (by omega),
         Bool.false_xor,
         iterBoolDeriv_foldr_xor coords ((List.finRange m).map (cascadeClause m s)) (fun _ => false)]
@@ -2029,7 +1917,7 @@ theorem cascade_exact_degree (m s : Nat) (hm : 1 ≤ m) (hs : 1 ≤ s) (q0 : Boo
       intro r0 hne_top
       have hlt : r0.val < m - 1 := by
         have := r0.isLt; have : r0.val ≠ m - 1 := fun hv => hne_top (Fin.ext hv); omega
-      apply iterBoolDeriv_zero_of_indep_local W coords _
+      apply iterBoolDeriv_zero_of_indep W coords _
         ⟨(m + 2) * s, mul_s_lt _ _ s (by omega)⟩ htop_mem _ _
       intro v
       apply cascadeClause_indep m s r0 ⟨(m + 2) * s, mul_s_lt _ _ s (by omega)⟩
@@ -2284,7 +2172,7 @@ local-inverse width `(2 * m + 1) * s + 1`, is neither left- nor right-permutive,
 involutive up to any spatial shift, admits a shift-commuting local update of radius
 `(2 * m + 3) * s + k` at lag `k`, and equals no shifted Rule 30 iterate. -/
 theorem cascade_asymmetric_non_iterate_factor (m s k : Nat) (hm : 2 ≤ m) (hs : 1 ≤ s)
-    (_hk : 1 ≤ k) (q0 : Bool) :
+    (q0 : Bool) :
     MinimalSpan (by omega : 1 ≤ (m + 2) * s + 1) (cascadeRule m s q0) ∧
     HasDegreeAtMost (m + 2) ((m + 2) * s + 1) (cascadeRule m s q0) ∧
     ¬ HasDegreeAtMost (m + 1) ((m + 2) * s + 1) (cascadeRule m s q0) ∧
@@ -2350,7 +2238,7 @@ theorem cascade_asymmetric_non_iterate_factor (m s k : Nat) (hm : 2 ≤ m) (hs :
 left-permutive factors by `Rule30CubicFactors.no_left_permutive_even_degree_ge_four`) is realized
 at every lag `k ≥ 1` by a contiguous width-`(d + 1)` minimal-span non-permutive reversible local
 factor of Rule 30 whose minimal local-inverse width is `2 * d - 2`. -/
-theorem all_degree_even_gap_filled_by_reversible_factors (d k : Nat) (hd : 3 ≤ d) (_hk : 1 ≤ k) :
+theorem all_degree_even_gap_filled_by_reversible_factors (d k : Nat) (hd : 3 ≤ d) :
     ∃ (Phi : (Fin (d + 1) → Bool) → Bool) (Psi : (Fin (2 * d - 2) → Bool) → Bool),
       MinimalSpan (by omega : 1 ≤ d + 1) Phi ∧
       MinimalSpan (by omega : 1 ≤ 2 * d - 2) Psi ∧

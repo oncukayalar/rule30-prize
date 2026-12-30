@@ -1,0 +1,780 @@
+{
+  "firewall_guard": {
+    "files_scanned": 4,
+    "banned_terms_checked": 30,
+    "violations": 0,
+    "status": "PASS"
+  },
+  "hankel_analysis": {
+    "target_channel": "ch_alpha",
+    "profiles": {
+      "ch_alpha": {
+        "depths": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "gf2_ranks": [
+          2,
+          6,
+          22,
+          86
+        ],
+        "unbounded_bond_rank": true,
+        "rank_recurrence": {
+          "detected": true,
+          "a": 4,
+          "b": -2,
+          "formula": "R_k = 4 * R_(k-1) + (-2)"
+        },
+        "seam_horizons": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "seam_word_counts": [
+          4,
+          12,
+          32,
+          80,
+          200
+        ]
+      },
+      "ch_beta": {
+        "depths": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "gf2_ranks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "unbounded_bond_rank": false,
+        "rank_recurrence": {
+          "detected": true,
+          "a": 1,
+          "b": 0,
+          "formula": "constant(1)"
+        },
+        "seam_horizons": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "seam_word_counts": [
+          4,
+          12,
+          32,
+          80,
+          192
+        ]
+      },
+      "ch_gamma": {
+        "depths": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "gf2_ranks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "unbounded_bond_rank": false,
+        "rank_recurrence": {
+          "detected": true,
+          "a": 1,
+          "b": 0,
+          "formula": "constant(1)"
+        },
+        "seam_horizons": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "seam_word_counts": [
+          4,
+          16,
+          64,
+          256,
+          1024
+        ]
+      },
+      "ch_tau5": {
+        "depths": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "gf2_ranks": [
+          4,
+          5,
+          5,
+          5
+        ],
+        "unbounded_bond_rank": true,
+        "rank_recurrence": {
+          "detected": true,
+          "a": 0,
+          "b": 5,
+          "formula": "R_k = 0 * R_(k-1) + (5)"
+        },
+        "seam_horizons": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "seam_word_counts": [
+          4,
+          5,
+          5,
+          5,
+          5
+        ]
+      }
+    },
+    "twin_separations": {
+      "ch_beta": {
+        "first_rank_divergence_depth": 1,
+        "first_seam_divergence_horizon": 5,
+        "separated": true,
+        "witness_horizon": 5,
+        "sample_only_target": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "sample_only_twin": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "target_count_at_div": 200,
+        "twin_count_at_div": 192
+      },
+      "ch_gamma": {
+        "first_rank_divergence_depth": 1,
+        "first_seam_divergence_horizon": 2,
+        "separated": true,
+        "witness_horizon": 2,
+        "sample_only_target": null,
+        "sample_only_twin": [
+          1,
+          0
+        ],
+        "target_count_at_div": 12,
+        "twin_count_at_div": 16
+      },
+      "ch_tau5": {
+        "first_rank_divergence_depth": 1,
+        "first_seam_divergence_horizon": 2,
+        "separated": true,
+        "witness_horizon": 2,
+        "sample_only_target": [
+          0,
+          0
+        ],
+        "sample_only_twin": null,
+        "target_count_at_div": 12,
+        "twin_count_at_div": 5
+      }
+    },
+    "all_twins_separated": true
+  },
+  "seam_cover_cegar": {
+    "target_channel": "ch_alpha",
+    "twin_channel": "ch_gamma",
+    "rounds": [
+      {
+        "round": 0,
+        "hypothesis": "naive_2tick_motif",
+        "state_count": 12,
+        "growth_base": 4.0,
+        "escape_counterexample": null,
+        "twin_leak_counterexample": [
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        "accepted_all_real": true,
+        "inductively_closed": false
+      },
+      {
+        "round": 1,
+        "hypothesis": "subset_cover_w2",
+        "width": 2,
+        "state_count": 3,
+        "transition_count": 8,
+        "growth_base": 3.0,
+        "bits_per_tick": 1.58496,
+        "escape_counterexample": null,
+        "twin_leak_counterexample": [
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        "accepted_all_real": true,
+        "inductively_closed": true
+      },
+      {
+        "round": 2,
+        "hypothesis": "subset_cover_w3",
+        "width": 3,
+        "state_count": 9,
+        "transition_count": 24,
+        "growth_base": 2.52138,
+        "bits_per_tick": 1.33421,
+        "escape_counterexample": null,
+        "twin_leak_counterexample": null,
+        "accepted_all_real": true,
+        "inductively_closed": true
+      },
+      {
+        "round": 3,
+        "hypothesis": "subset_cover_w4",
+        "width": 4,
+        "state_count": 21,
+        "transition_count": 56,
+        "growth_base": 2.45032,
+        "bits_per_tick": 1.29297,
+        "escape_counterexample": null,
+        "twin_leak_counterexample": null,
+        "accepted_all_real": true,
+        "inductively_closed": true
+      }
+    ],
+    "final_width": 4,
+    "final_state_count": 21,
+    "final_transition_count": 56,
+    "final_growth_base": 2.45032,
+    "final_bits_per_tick": 1.29297,
+    "forbidden_3tick_sample": [
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        3,
+        3
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        0,
+        3
+      ]
+    ],
+    "export_automaton": {
+      "width": 3,
+      "states": [
+        255,
+        243,
+        204,
+        252,
+        51,
+        12,
+        3,
+        192,
+        48
+      ],
+      "transitions": {
+        "0,0": 1,
+        "0,1": 2,
+        "0,2": 3,
+        "0,3": 4,
+        "1,0": 1,
+        "1,1": 5,
+        "1,2": 3,
+        "1,3": 6,
+        "2,1": 2,
+        "2,3": 4,
+        "3,0": 7,
+        "3,1": 2,
+        "3,2": 8,
+        "3,3": 4,
+        "4,0": 1,
+        "4,2": 3,
+        "5,1": 2,
+        "5,3": 4,
+        "6,0": 4,
+        "6,2": 2,
+        "7,1": 5,
+        "7,3": 6,
+        "8,0": 7,
+        "8,2": 8
+      },
+      "growth_base": 2.52138
+    },
+    "converged": true,
+    "strictly_below_trivial_4": true
+  },
+  "valve_clearing_cegar": {
+    "target_channel": "ch_alpha",
+    "prefix_half_len": 3,
+    "horizon_half_len": 7,
+    "rounds": [
+      {
+        "round": 0,
+        "hypothesis": "naive_suffix_drive_injective",
+        "refuted_by_rival": true,
+        "counterexample": {
+          "total_half_len": 4,
+          "shared_prefix": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "drive_a": [
+            0,
+            0
+          ],
+          "drive_b": [
+            0,
+            1
+          ],
+          "row_a_len": 8
+        }
+      },
+      {
+        "round": 1,
+        "hypothesis": "cleared_family_r3_d1",
+        "cleared_count": 2,
+        "target_count": 8,
+        "saturated": false
+      },
+      {
+        "round": 2,
+        "hypothesis": "cleared_family_r3_d2",
+        "cleared_count": 4,
+        "target_count": 8,
+        "saturated": false
+      },
+      {
+        "round": 3,
+        "hypothesis": "cleared_family_r3_d3",
+        "cleared_count": 6,
+        "target_count": 8,
+        "saturated": false
+      },
+      {
+        "round": 4,
+        "hypothesis": "cleared_family_r3_d4",
+        "cleared_count": 8,
+        "target_count": 8,
+        "saturated": true
+      }
+    ],
+    "absorption_collision_found": true,
+    "collision_counterexample": {
+      "total_half_len": 4,
+      "shared_prefix": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "drive_a": [
+        0,
+        0
+      ],
+      "drive_b": [
+        0,
+        1
+      ],
+      "row_a_len": 8
+    },
+    "cleared_count": 8,
+    "target_count": 8,
+    "saturated": true,
+    "verified_pairs": [
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "suffix": [
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "suffix": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "suffix": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "suffix": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "token_grammar": {
+    "name": "two_branch_slot_transducer_v1",
+    "half_len": 8,
+    "free_slot_branching": 2,
+    "total_valid_rows": 16,
+    "zero_even_prefix_half_len": 3,
+    "cleared_prefix_count": 8,
+    "sample_pairs": [
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "suffix": [
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "suffix": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "suffix": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "suffix": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "prefix": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "suffix": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "corridor_rule": "T_free(e_2s) -> forced_odd = L_s[0] xor L_s[1]; e_1 = 0"
+  },
+  "rosetta_audit": {
+    "channel_identities": {
+      "ch_alpha": "Rule 30 (l XOR (c OR r))",
+      "ch_beta": "Rule 210 (l XOR (!c AND r))",
+      "ch_gamma": "Rule 90 (l XOR r)",
+      "ch_tau5": "Period-5 torus orbit (0,0,1,1,1)"
+    },
+    "hankel_match": {
+      "discovered_ranks": [
+        2,
+        6,
+        22,
+        86
+      ],
+      "kit_theorem": "Rule30ApexObstructions.delta_f2_factor_cut_even",
+      "formula": "(4^r + 2) / 3",
+      "expected_ranks": [
+        2,
+        6,
+        22,
+        86
+      ],
+      "exact_match": true
+    },
+    "seam_cegar_match": {
+      "kit_theorem": "Rule30TwoColumnEntropy / Rule30TwoColumnEntropyEight",
+      "final_growth_base": 2.45032,
+      "note": "Subset-cover automaton matches the eastern-strip cover architecture."
+    },
+    "valve_cegar_match": {
+      "collision_kit_theorem": "Rule30ApexObstructions.or_absorption_collision_family",
+      "forcing_kit_theorem": "Rule30ApexObstructions.makeG0_iff_inG0",
+      "bounds_kit_theorem": "Rule30ApexModels.even_zero_cleared_bounds",
+      "note": "Blind 2-branch forcing law matches InG0 bijection (2^n rows at length 2n)."
+    },
+    "twin_divergence_match": {
+      "ch_beta_theorem": "Rule30MaskedClasses / Rule30TwoColumnSpectrum (Rule 210 vs Rule 30)",
+      "ch_gamma_theorem": "Rule30AffineFactors (linear XOR vs nonlinear OR-shielding)"
+    }
+  },
+  "lean_artifact": "Rule30UmweltCertified.lean",
+  "lean_verification": {
+    "returncode": 0,
+    "ok": true,
+    "has_sorryAx": false,
+    "has_native_decide": false,
+    "axioms_output": [
+      "'Rule30UmweltCertified.umwelt_cover_closed_sound' depends on axioms: [propext]",
+      "'Rule30UmweltCertified.umwelt_cover_growth_bound_all_n' depends on axioms: [propext, Quot.sound]",
+      "'Rule30UmweltCertified.umwelt_cleared_inG0' depends on axioms: [propext]",
+      "'Rule30UmweltCertified.umwelt_cleared_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "peak_rss_kb": 624184
+  }
+}
