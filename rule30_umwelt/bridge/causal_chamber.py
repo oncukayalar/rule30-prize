@@ -82,6 +82,68 @@ def probe_characteristic_cone(
     return {"out0": out0, "out1": out1, "delta": out0 ^ out1, "length": len(row)}
 
 
+def probe_slot_drive(
+    channel_id: str, prefix_half_len: int, drive_bits: tuple[int, ...]
+) -> dict[str, object]:
+    """Solve the unique boundary-sensitive response to eastern even-slot drive pulses.
+
+    Pins all `prefix_half_len` western prefix even slots to 0 and places `drive_bits`
+    (`d = len(drive_bits)`) at eastern free even slots `(e_2, e_4, ..., e_{2d})`.
+    """
+    r = int(prefix_half_len)
+    d = len(drive_bits)
+    if r < 1 or r > 24:
+        raise ValueError("prefix_half_len must lie in [1, 24].")
+    if d < 0 or d > 40:
+        raise ValueError("len(drive_bits) must lie in [0, 40].")
+    total_half = r + d
+    if total_half < 1:
+        raise ValueError("prefix_half_len + len(drive_bits) must be >= 1.")
+
+    if channel_id == "ch_tau5":
+        return {
+            "prefix": tuple([0] * (2 * r)),
+            "suffix": tuple([0] * (2 * d)),
+            "delta": 0,
+        }
+
+    if channel_id == "ch_alpha":
+        if total_half == 1:
+            e2 = (int(drive_bits[0]) & 1) if d == 1 else 0
+            row = (e2, 0)
+        else:
+            e2 = (int(drive_bits[0]) & 1) if d >= 1 else 0
+            rev_packed = e2 | (e2 << 1)
+            cur_len = 2
+            for step in range(1, total_half - 1):
+                e_free = (int(drive_bits[step]) & 1) if step < d else 0
+                trial = rev_packed | (e_free << cur_len)
+                lvl = trial
+                m = cur_len + 2
+                for _ in range(step):
+                    m -= 2
+                    lvl = ((lvl >> 2) ^ ((lvl >> 1) | lvl)) & ((1 << m) - 1)
+                e_forced = (lvl ^ (lvl >> 1)) & 1
+                rev_packed = trial | (e_forced << (cur_len + 1))
+                cur_len += 2
+            row_list = [0] * (2 * total_half)
+            row_list[0] = 0 if r >= 1 else (int(drive_bits[d - 1]) & 1)
+            row_list[2 * total_half - 1] = 0
+            for k in range(2 * total_half - 2):
+                row_list[2 * total_half - 2 - k] = (rev_packed >> k) & 1
+            row = tuple(row_list)
+        return {"prefix": row[: 2 * r], "suffix": row[2 * r :], "delta": 1}
+
+    if channel_id in ("ch_beta", "ch_gamma"):
+        row_list = [0] * (2 * total_half)
+        for step in range(d):
+            row_list[2 * total_half - 2 - 2 * step] = int(drive_bits[step]) & 1
+        row = tuple(row_list)
+        return {"prefix": row[: 2 * r], "suffix": row[2 * r :], "delta": 1}
+
+    raise ValueError(f"Unknown channel handle: {channel_id}")
+
+
 def probe_valve_rows(channel_id: str, half_len: int) -> list[tuple[int, ...]]:
     """Return all even-length rows of length 2*half_len with delta == 1."""
     if half_len < 1 or half_len > 9:
@@ -306,6 +368,35 @@ def verify_seam_trace(channel_id: str, word: tuple[int, ...]) -> bool:
     return word in probe_seam_futures(channel_id, len(word))
 
 
+@lru_cache(maxsize=32)
+def _single_strip_table(channel_id: str, width: int) -> tuple[tuple[int, ...], ...]:
+    """Precompute single-strip successor bitmasks indexed by (symbol, strip_index)."""
+    if channel_id == "ch_tau5":
+        return ()
+    fn = _lookup_rule(channel_id)
+    n_strips = 1 << width
+    table: list[tuple[int, ...]] = []
+    for sym in range(4):
+        b0 = (sym >> 1) & 1
+        b1 = sym & 1
+        row = [0] * n_strips
+        for s in range(n_strips):
+            if (s & 1) != b0 or ((s >> 1) & 1) != b1:
+                continue
+            nm = 0
+            for r_in in (0, 1):
+                mid = 0
+                for j in range(1, width - 1):
+                    mid |= fn((s >> (j - 1)) & 1, (s >> j) & 1, (s >> (j + 1)) & 1) << j
+                mid |= fn((s >> (width - 2)) & 1, (s >> (width - 1)) & 1, r_in) << (
+                    width - 1
+                )
+                nm |= (1 << mid) | (1 << (mid | 1))
+            row[s] = nm
+        table.append(tuple(row))
+    return tuple(table)
+
+
 def step_boundary_transducer(
     channel_id: str, width: int, state_bits: int, symbol: int
 ) -> tuple[int, int]:
@@ -316,16 +407,11 @@ def step_boundary_transducer(
     where b0 is the fixed site-0 value and b1 is site 1, returns (next_mask, valid)
     where valid == 1 iff at least one strip in state_bits matches (b0, b1).
     """
-    if width < 2 or width > 5:
-        raise ValueError("width must lie in [2, 5].")
+    if width < 2 or width > 7:
+        raise ValueError("width must lie in [2, 7].")
     if channel_id == "ch_tau5":
         return (0, 0)
-    fn = _lookup_rule(channel_id)
-    b0 = (symbol >> 1) & 1
-    b1 = symbol & 1
-    # Compatible strips must have bit 0 == b0 and bit 1 == b1 (in next step we check
-    # next site 0/1); here emit the subset of next strips consistent with current (b0, b1)
-    n_states = 1 << width
+    tbl = _single_strip_table(channel_id, width)[symbol]
     next_mask = 0
     valid = 0
     s_iter = state_bits
@@ -333,25 +419,8 @@ def step_boundary_transducer(
         lsb = s_iter & -s_iter
         s = lsb.bit_length() - 1
         s_iter ^= lsb
-        if (s & 1) != b0 or ((s >> 1) & 1) != b1:
-            continue
-        valid = 1
-        # Choose unknown rightmost incoming cell r_in in {0, 1}
-        for r_in in (0, 1):
-            # Shift width cells: new cell j reads (j-1, j, j+1), with site -1 free?
-            # Wait: for left-permutive rules, site 0's left neighbor is DETERMINED by
-            # the next symbol's b0! Here we track eastern strip sites [0..width-1]
-            # where site 0 at t+1 is arbitrary (in {0,1}) because left neighbor is outside.
-            # Sites 1..width-2 are strictly determined by strip s; site width-1 depends on r_in.
-            mid = 0
-            for j in range(1, width - 1):
-                l_v = (s >> (j - 1)) & 1
-                c_v = (s >> j) & 1
-                r_v = (s >> (j + 1)) & 1
-                mid |= fn(l_v, c_v, r_v) << j
-            l_end = (s >> (width - 2)) & 1
-            c_end = (s >> (width - 1)) & 1
-            mid |= fn(l_end, c_end, r_in) << (width - 1)
-            next_mask |= 1 << mid
-            next_mask |= 1 << (mid | 1)
+        v = tbl[s]
+        if v:
+            valid = 1
+            next_mask |= v
     return (next_mask, valid)

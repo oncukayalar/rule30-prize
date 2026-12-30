@@ -14,10 +14,12 @@ from rule30_umwelt.bridge.causal_chamber import (
     _mirror_delta_beta_int,
     _step_rule_alpha,
     _step_rule_beta,
+    probe_slot_drive,
     probe_valve_rows,
 )
 from rule30_umwelt.learner import (
     analyze_channel_profiles,
+    discover_sparse_pulse_scaling,
     run_seam_cover_cegar,
     run_valve_clearing_cegar,
 )
@@ -76,25 +78,70 @@ class TestRule30Umwelt(unittest.TestCase):
         self.assertEqual(res["profiles"]["ch_beta"]["gf2_ranks"], [1, 1, 1, 1])
         self.assertEqual(res["profiles"]["ch_gamma"]["gf2_ranks"], [1, 1, 1, 1])
 
+    def test_slot_drive_matches_bruteforce(self) -> None:
+        for ch, fn in (("ch_alpha", _step_rule_alpha), ("ch_beta", _step_rule_beta)):
+            for r in (1, 2, 3):
+                for d in (0, 1, 2, 3):
+                    for mask in range(1 << d):
+                        drive = tuple((mask >> i) & 1 for i in range(d))
+                        res = probe_slot_drive(ch, r, drive)
+                        self.assertEqual(res["delta"], 1)
+                        pref = tuple(res["prefix"])  # type: ignore[arg-type]
+                        suff = tuple(res["suffix"])  # type: ignore[arg-type]
+                        self.assertEqual(len(pref), 2 * r)
+                        self.assertEqual(len(suff), 2 * d)
+                        for k in range(r):
+                            self.assertEqual(pref[2 * k], 0)
+                        row = pref + suff
+                        d_bf = _cone_top(fn, row + (0,)) ^ _cone_top(fn, row + (1,))
+                        self.assertEqual(d_bf, 1)
+
+    def test_quotient_minimization_and_multitick_tokens(self) -> None:
+        seam = run_seam_cover_cegar(widths=(2, 3, 4, 5, 6), check_horizon=5, export_width=6)
+        self.assertTrue(seam["converged"])
+        self.assertTrue(seam["strictly_below_trivial_4"])
+        self.assertTrue(seam["export_automaton"]["union_closed"])
+        raw_counts = [r["raw_state_count"] for r in seam["rounds"][1:]]
+        min_counts = [r["state_count"] for r in seam["rounds"][1:]]
+        self.assertEqual(raw_counts, [3, 9, 21, 63, 279])
+        self.assertEqual(min_counts, [3, 8, 14, 42, 185])
+        self.assertTrue(all(r["union_closed"] for r in seam["rounds"][1:]))
+        self.assertLess(seam["final_growth_base"], 2.35)
+        self.assertIn("3", seam["multitick_tokens"]["by_block_length"])
+
+    def test_sparse_pulse_scaling_and_extinguishing_pairs(self) -> None:
+        pulse = discover_sparse_pulse_scaling(radii=(4, 6, 8, 10))
+        self.assertTrue(pulse["rival_all_ok"])
+        self.assertIn([1, 3], pulse["extinguishing_pulse_pairs"])
+        self.assertIn([2, 3], pulse["extinguishing_pulse_pairs"])
+        self.assertIn(0, pulse["silent_single_pulses"])
+        self.assertIn(3, pulse["silent_single_pulses"])
+        row_r10 = pulse["scaling"][-1]
+        self.assertEqual(row_r10["prefix_half_len"], 10)
+        self.assertGreater(row_r10["le2_pulse_count"], 5 * row_r10["linear_baseline"])
+
     def test_rival_cegar_loops_converge(self) -> None:
         seam = run_seam_cover_cegar(widths=(2, 3, 4), check_horizon=5)
         self.assertTrue(seam["converged"])
         self.assertTrue(seam["strictly_below_trivial_4"])
         self.assertLess(seam["final_growth_base"], 2.5)
 
-        valve = run_valve_clearing_cegar(prefix_half_len=3, max_suffix_half_len=5)
+        valve = run_valve_clearing_cegar(prefix_half_len=6, max_suffix_half_len=10)
         self.assertTrue(valve["absorption_collision_found"])
         self.assertTrue(valve["saturated"])
-        self.assertEqual(valve["cleared_count"], 8)
+        self.assertEqual(valve["cleared_count"], 64)
+        self.assertEqual(valve["horizon_half_len"], 16)
 
     def test_lean_export_has_zero_sorry_and_optional_compile(self) -> None:
         report = {
             "hankel_analysis": analyze_channel_profiles(
                 depths=(1, 2, 3, 4), seam_horizons=(1, 2, 3, 4, 5)
             ),
-            "seam_cover_cegar": run_seam_cover_cegar(widths=(2, 3, 4), check_horizon=5),
+            "seam_cover_cegar": run_seam_cover_cegar(
+                widths=(2, 3, 4, 5, 6), check_horizon=5, export_width=6
+            ),
             "valve_clearing_cegar": run_valve_clearing_cegar(
-                prefix_half_len=3, max_suffix_half_len=5
+                prefix_half_len=6, max_suffix_half_len=10
             ),
         }
         with tempfile.TemporaryDirectory() as tmp:
@@ -103,6 +150,8 @@ class TestRule30Umwelt(unittest.TestCase):
             self.assertNotIn("sorry", src)
             self.assertNotIn("native_decide", src)
             self.assertIn("even_zero_cleared_bounds", src)
+            self.assertIn("umwelt_twoColCount_mul_le", src)
+            self.assertIn("umwelt_twoColCount_lt_hedlund", src)
 
             kit_dir = os.environ.get("RULE30_KIT_LEAN_DIR")
             if kit_dir:

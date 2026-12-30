@@ -11,6 +11,7 @@ import sys
 from rule30_umwelt.bridge import assert_zero_rule30_math_leakage
 from rule30_umwelt.learner import (
     analyze_channel_profiles,
+    discover_sparse_pulse_scaling,
     run_seam_cover_cegar,
     run_valve_clearing_cegar,
     synthesize_valve_grammar,
@@ -36,14 +37,17 @@ def run_pipeline(
     # 2. Blind variable-rank GF(2) Hankel & counterfactual twin separation
     hankel = analyze_channel_profiles(depths=(1, 2, 3, 4), seam_horizons=(1, 2, 3, 4, 5))
 
-    # 3. Co-Resident Rival CEGAR Loop 1 (seam subset-cover automaton)
-    seam_cegar = run_seam_cover_cegar(widths=(2, 3, 4), check_horizon=5)
+    # 3. Co-Resident Rival CEGAR Loop 1 (Hopcroft-minimized seam cover through W=6)
+    seam_cegar = run_seam_cover_cegar(
+        widths=(2, 3, 4, 5, 6), check_horizon=5, export_width=6
+    )
 
-    # 4. Co-Resident Rival CEGAR Loop 2 (collision hunt + cleared valve-forcing family)
-    valve_cegar = run_valve_clearing_cegar(prefix_half_len=3, max_suffix_half_len=5)
+    # 4. Co-Resident Rival CEGAR Loop 2 (collision hunt + saturated M=128 clearing family)
+    valve_cegar = run_valve_clearing_cegar(prefix_half_len=7, max_suffix_half_len=12)
 
-    # 5. Emergent free-slot branching transducer grammar
-    grammar = synthesize_valve_grammar(prefix_half_len=3, max_suffix_half_len=5)
+    # 5. Emergent free-slot branching grammar + sparse 2-pulse super-linear scaling
+    grammar = synthesize_valve_grammar(prefix_half_len=5, max_suffix_half_len=9)
+    pulse_scaling = discover_sparse_pulse_scaling(radii=(4, 6, 8, 10, 12, 14, 16))
 
     report: dict[str, object] = {
         "firewall_guard": fw_guard,
@@ -51,6 +55,7 @@ def run_pipeline(
         "seam_cover_cegar": seam_cegar,
         "valve_clearing_cegar": valve_cegar,
         "token_grammar": grammar.to_dict(),
+        "sparse_pulse_scaling": pulse_scaling,
     }
 
     # 6. Post-hoc Rosetta audit (strictly outside learner/)
@@ -102,12 +107,19 @@ def main(argv: list[str] | None = None) -> int:
                 "beta_ranks": report["hankel_analysis"]["profiles"]["ch_beta"]["gf2_ranks"],
                 "alpha_recurrence": report["hankel_analysis"]["profiles"]["ch_alpha"]["rank_recurrence"],
                 "all_twins_separated": report["hankel_analysis"]["all_twins_separated"],
+                "seam_final_width": report["seam_cover_cegar"]["final_width"],
                 "seam_final_base": report["seam_cover_cegar"]["final_growth_base"],
                 "seam_final_states": report["seam_cover_cegar"]["final_state_count"],
+                "seam_union_closed": report["seam_cover_cegar"]["export_automaton"]["union_closed"],
                 "valve_collision_found": report["valve_clearing_cegar"]["absorption_collision_found"],
                 "valve_cleared": f"{report['valve_clearing_cegar']['cleared_count']}/{report['valve_clearing_cegar']['target_count']}",
+                "valve_horizon": report["valve_clearing_cegar"]["horizon_half_len"],
+                "pulse_r16_count": report["sparse_pulse_scaling"]["scaling"][-1]["le2_pulse_count"],
+                "pulse_r16_gain": report["sparse_pulse_scaling"]["scaling"][-1]["gain_over_linear"],
+                "pulse_extinguishing_pairs": report["sparse_pulse_scaling"]["extinguishing_pulse_pairs"],
                 "rosetta_hankel_match": report["rosetta_audit"]["hankel_match"]["exact_match"],
                 "lean_ok": report.get("lean_verification", {}).get("ok"),
+                "lean_peak_rss_kb": report.get("lean_verification", {}).get("peak_rss_kb"),
             },
             indent=2,
         )
